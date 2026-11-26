@@ -1,0 +1,533 @@
+{
+  "version": 1,
+  "note": "Remote references only. Covers are fetched only when the user requests them. Original creators retain their rights.",
+  "games": [
+    {
+      "system": "gba",
+      "aliases": [
+        "castlevania - aria of sorrow",
+        "castlevania - aria of sorrow",
+        "castlevania: aria of sorrow"
+      ],
+      "title": "Castlevania: Aria of Sorrow",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Nintendo_-_Game_Boy_Advance@master/Named_Boxarts/Castlevania%20-%20Aria%20of%20Sorrow%20%28Europe%29%20%28En%2CFr%2CDe%29.png",
+        "sha256": "d869aaeb93ece8b03e0d471f49cc7e01d6da7856d353846449bc98d374d94065",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "gba",
+      "aliases": [
+        "klonoa - empire of dreams",
+        "klonoa - empire of dreams",
+        "klonoa empire of dreams"
+      ],
+      "title": "Klonoa Empire of Dreams",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/673f6953ff11c58d8fa0c5ab1c7b0226.png",
+        "sha256": "cfc590763df9e049886c2d5c537e73c84c22d6ad48384ea0759a76c333add857",
+        "width": 512,
+        "height": 512,
+        "provider": "steamgriddb",
+        "credit": "Shiios42"
+      }
+    },
+    {
+      "system": "gba",
+      "aliases": [
+        "legend of zelda, the - the minish cap",
+        "zelda - the minish cap",
+        "the legend of zelda: the minish cap"
+      ],
+      "title": "The Legend of Zelda: The Minish Cap",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Nintendo_-_Game_Boy_Advance@master/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20The%20Minish%20Cap%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+        "sha256": "402ea2ea500266ce3e69afc94b19ba94b410c01588b41414abe53090a549c499",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "gba",
+      "aliases": [
+        "metroid - zero mission",
+        "metroid - zero mission",
+        "metroid: zero mission"
+      ],
+      "title": "Metroid: Zero Mission",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Nintendo_-_Game_Boy_Advance@master/Named_Boxarts/Metroid%20-%20Zero%20Mission%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+        "sha256": "b3c005d348f0652dde99a4e8cf048a5b4d3ce43a7da2c320ae8142bc40dec46a",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "gba",
+      "aliases": [
+        "metroid fusion",
+        "metroid fusion",
+        "metroid fusion"
+      ],
+      "title": "Metroid Fusion",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Nintendo_-_Game_Boy_Advance@master/Named_Boxarts/Metroid%20Fusion%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+        "sha256": "d48109944e0807f77afcc82aa9ce54898fc9b7ef79095861ef5e098815dbe812",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "gba",
+      "aliases": [
+        "pokemon - version emeraude",
+        "pokémon - version émeraude",
+        "pokémon version émeraude"
+      ],
+      "title": "Pokémon Version Émeraude",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Nintendo_-_Game_Boy_Advance@master/Named_Boxarts/Pokemon%20-%20Version%20Emeraude%20%28France%29.png",
+        "sha256": "41fec8c992947fb8395f760f11b42ef7c950e81bf8a3fd0cc4a1d9a62775cbd1",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "gba",
+      "aliases": [
+        "wario land 4",
+        "wario land 4",
+        "wario land 4"
+      ],
+      "title": "Wario Land 4",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Nintendo_-_Game_Boy_Advance@master/Named_Boxarts/Wario%20Land%204%20%28USA%2C%20Europe%29.png",
+        "sha256": "5dd814253caf640f74e9cb1c01f7d48ff75a5fb8d8a84f83b04ba2678c71af2a",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "gba",
+      "aliases": [
+        "warioware, inc. - minigame mania",
+        "warioware, inc. - minigame mania",
+        "warioware, inc.: minigame mania"
+      ],
+      "title": "WarioWare, Inc.: Minigame Mania",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Nintendo_-_Game_Boy_Advance@master/Named_Boxarts/WarioWare%2C%20Inc.%20-%20Minigame%20Mania%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+        "sha256": "300394d987ed5d2714e581ac268b4f98c2c0e6fe3c9506c82d085ce408947613",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "gba",
+      "aliases": [
+        "mario kart - super circuit",
+        "mario kart - super circuit",
+        "mario kart: super circuit"
+      ],
+      "title": "Mario Kart: Super Circuit",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/cfd6c82a2b509c9fde692e0bb068f0c3.jpg",
+        "sha256": "083325cf7dee7ac6a9ea2afb1e5f9c534e835e8be71a960f581572dc79643709",
+        "width": 1024,
+        "height": 1024,
+        "provider": "steamgriddb",
+        "credit": "Sous-Titré"
+      }
+    },
+    {
+      "system": "gbc",
+      "aliases": [
+        "legend of zelda, the - oracle of ages",
+        "zelda - oracle of ages",
+        "the legend of zelda: oracle of ages"
+      ],
+      "title": "The Legend of Zelda: Oracle of Ages",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Nintendo_-_Game_Boy_Color@master/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Oracle%20of%20Ages%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+        "sha256": "7c66692b7859ff5ac6cae12860de8aaa252bfab86221bd29e5174585265321aa",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "gbc",
+      "aliases": [
+        "legend of zelda, the - oracle of seasons",
+        "zelda - oracle of seasons",
+        "the legend of zelda: oracle of seasons"
+      ],
+      "title": "The Legend of Zelda: Oracle of Seasons",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Nintendo_-_Game_Boy_Color@master/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Oracle%20of%20Seasons%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+        "sha256": "de32f929f831eae9d14a3dcdd8aea99491bbc4d13b30faaa953abb10d37b05e3",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "gbc",
+      "aliases": [
+        "legend of zelda, the - link's awakening dx",
+        "zelda - link's awakening dx",
+        "the legend of zelda: link's awakening dx"
+      ],
+      "title": "The Legend of Zelda: Link's Awakening DX",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Nintendo_-_Game_Boy_Color@master/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Link%27s%20Awakening%20DX%20%28France%29%20%28Rev%201%29%20%28SGB%20Enhanced%29%20%28GB%20Compatible%29.png",
+        "sha256": "c809b4f56babb3e3a8571727b5b3816e54142f93c16a32f9f493d29a5b0230a1",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "ports",
+      "aliases": [
+        "2ship2harkinian - majora fr",
+        "zelda - majora's mask (fr)",
+        "the legend of zelda: majora's mask"
+      ],
+      "title": "The Legend of Zelda: Majora's Mask",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/ea950bbd8550e65a1e8fbf4ee210ad73.jpg",
+        "sha256": "2ffcc7ca7a23c4304da51fc0ad717b345de4e059e51ac529a9467ef4febc896f",
+        "width": 1024,
+        "height": 1024,
+        "provider": "steamgriddb",
+        "credit": "Omnix_01"
+      }
+    },
+    {
+      "system": "ports",
+      "aliases": [
+        "ship of harkinian",
+        "zelda - ocarina of time (fr)",
+        "the legend of zelda: ocarina of time"
+      ],
+      "title": "The Legend of Zelda: Ocarina of Time",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/b8e48146d3d3ee562fcee8ddcabe0c00.png",
+        "sha256": "2eb635ff22ae76463ceb98e7f6896993ca151ebfe582d0fc12c7d5a2bd92af97",
+        "width": 1024,
+        "height": 1024,
+        "provider": "steamgriddb",
+        "credit": "jwar28"
+      }
+    },
+    {
+      "system": "psx",
+      "aliases": [
+        "klonoa - door to phantomile",
+        "klonoa - door to phantomile",
+        "klonoa: door to phantomile"
+      ],
+      "title": "Klonoa: Door to Phantomile",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Sony_-_PlayStation@master/Named_Boxarts/Klonoa%20-%20Door%20to%20Phantomile%20%28France%29.png",
+        "sha256": "2e149ba61a5f1ed98fca2c6d6c178b004ebd1ee4c1f7c50539577f62511da320",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "psx",
+      "aliases": [
+        "spyro 2 - gateway to glimmer",
+        "spyro 2 - gateway to glimmer",
+        "spyro 2: gateway to glimmer"
+      ],
+      "title": "Spyro 2: Gateway to Glimmer",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Sony_-_PlayStation@master/Named_Boxarts/Spyro%202%20-%20Gateway%20to%20Glimmer%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png",
+        "sha256": "ff89f553ced6a2d100bd4b38dd0a227287c5435ffd8fbc343ff9ee1867c3dbf7",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "psx",
+      "aliases": [
+        "tombi!",
+        "tombi!",
+        "tombi!"
+      ],
+      "title": "Tombi!",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Sony_-_PlayStation@master/Named_Boxarts/Tombi%21%20%28Europe%29%20%28En%2CFr%2CDe%2CIt%2CNl%29.png",
+        "sha256": "4d4c0b7b1e58283f20774b2bdcf2705512e85193272d76b806f9549592d4ac6a",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "psx",
+      "aliases": [
+        "alundra",
+        "alundra",
+        "alundra"
+      ],
+      "title": "Alundra",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Sony_-_PlayStation@master/Named_Boxarts/Alundra%20%28France%29.png",
+        "sha256": "2ef5994f225469fad9001f4891c70de53dc35c63191a45d9843b418117523d49",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "psx",
+      "aliases": [
+        "grand theft auto",
+        "grand theft auto",
+        "grand theft auto"
+      ],
+      "title": "Grand Theft Auto",
+      "art": {
+        "url": "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Sony_-_PlayStation@master/Named_Boxarts/Grand%20Theft%20Auto%20%28Europe%29%20%28En%2CFr%2CDe%2CIt%29.png",
+        "sha256": "89e295e5223f4a9d883dd73deed04a38a5237008228fd2c92ce55a839b90c980",
+        "width": 512,
+        "height": 512,
+        "provider": "libretro-thumbnails",
+        "credit": "Voir la source de la jaquette"
+      }
+    },
+    {
+      "system": "psx",
+      "aliases": [
+        "castlevania - symphony of the night",
+        "castlevania - symphony of the night (fr)",
+        "castlevania: symphony of the night"
+      ],
+      "title": "Castlevania: Symphony of the Night",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/7115d15060517a9146826ff3aae574c4.png",
+        "sha256": "89060dee0c7fdc2213947eae5ee58cbf1a09cc2fe132c5fbf40b129b08ac698d",
+        "width": 1024,
+        "height": 1024,
+        "provider": "steamgriddb",
+        "credit": "regehman"
+      }
+    },
+    {
+      "system": "snes",
+      "aliases": [
+        "chrono trigger",
+        "chrono trigger",
+        "chrono trigger"
+      ],
+      "title": "Chrono Trigger",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/21f77b9accbf5298d955909e1f089a59.png",
+        "sha256": "0207afa1e0d05a62721514122a0073f9b7b16c742741a7fff6f79c8f89a03595",
+        "width": 1024,
+        "height": 1024,
+        "provider": "steamgriddb",
+        "credit": "bluebasilisk23"
+      }
+    },
+    {
+      "system": "snes",
+      "aliases": [
+        "donkey kong country 2 - diddy's kong quest",
+        "donkey kong country 2 - diddy's kong quest",
+        "donkey kong country 2: diddy's kong quest"
+      ],
+      "title": "Donkey Kong Country 2: Diddy's Kong Quest",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/0da0492d21cf85a674d21bc63666df47.png",
+        "sha256": "8c37577a7285a9a95fb316815dc653814351353575883d0df927a26680c96907",
+        "width": 1024,
+        "height": 1024,
+        "provider": "steamgriddb",
+        "credit": "Lazermutt4"
+      }
+    },
+    {
+      "system": "snes",
+      "aliases": [
+        "illusion of time",
+        "illusion of time",
+        "illusion of time"
+      ],
+      "title": "Illusion of Time",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/1dcc97f6d6b9642747716ab05eeeef8e.png",
+        "sha256": "1064368d9ec3ae5ee610e6aac21ef622ee680a1419a66f99e5463f68ce450f7d",
+        "width": 1024,
+        "height": 1024,
+        "provider": "steamgriddb",
+        "credit": "samurainoodles"
+      }
+    },
+    {
+      "system": "snes",
+      "aliases": [
+        "kirby's fun pak",
+        "kirby's fun pak",
+        "kirby's fun pak"
+      ],
+      "title": "Kirby's Fun Pak",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/20ddaacf999b5c5c837176564e4b7766.png",
+        "sha256": "8e5e59e1c6d77127746c0236452f26eb55b75140c5e7c81269ee1f7070512f03",
+        "width": 1024,
+        "height": 1024,
+        "provider": "steamgriddb",
+        "credit": "anTozzi"
+      }
+    },
+    {
+      "system": "snes",
+      "aliases": [
+        "legend of zelda, the - a link to the past",
+        "zelda - a link to the past",
+        "the legend of zelda: a link to the past"
+      ],
+      "title": "The Legend of Zelda: A Link to the Past",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/d82abd907aa5baaa2179642633fac762.jpg",
+        "sha256": "b3f55929fab0781e6b7cf359130787cca9599bca3b63675ff69114fe31681bdc",
+        "width": 512,
+        "height": 512,
+        "provider": "steamgriddb",
+        "credit": "KrysRyouta"
+      }
+    },
+    {
+      "system": "snes",
+      "aliases": [
+        "secret of mana",
+        "secret of mana",
+        "secret of mana"
+      ],
+      "title": "Secret of Mana",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/22946579eb9f6323cf5cefdf2de7fad2.jpg",
+        "sha256": "a87b715555fe0896ae7a46b5da5b3876b338ff1db2e8e61b262194011e3a5543",
+        "width": 1024,
+        "height": 1024,
+        "provider": "steamgriddb",
+        "credit": "KrysRyouta"
+      }
+    },
+    {
+      "system": "snes",
+      "aliases": [
+        "super mario world",
+        "super mario world",
+        "super mario world"
+      ],
+      "title": "Super Mario World",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/b4c447665cda1feecc6f58815d47702d.png",
+        "sha256": "2ba22a7403e3e3021d341f3e447bb12dfe945f5f97b8cc019ddbf8a8a462c667",
+        "width": 512,
+        "height": 512,
+        "provider": "steamgriddb",
+        "credit": "samurainoodles"
+      }
+    },
+    {
+      "system": "snes",
+      "aliases": [
+        "super mario world 2 - yoshi's island",
+        "super mario world 2 - yoshi's island",
+        "super mario world 2: yoshi's island"
+      ],
+      "title": "Super Mario World 2: Yoshi's Island",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/d05c29c0c4d443a20fd45cbceadc013b.jpg",
+        "sha256": "9f0644ed2fc3e8b0435f2c4c8a06e8ef5c1b80d538c06eb3e6941a2f4f6f9e60",
+        "width": 1024,
+        "height": 1024,
+        "provider": "steamgriddb",
+        "credit": "SeeDborg"
+      }
+    },
+    {
+      "system": "snes",
+      "aliases": [
+        "terranigma",
+        "terranigma",
+        "terranigma"
+      ],
+      "title": "Terranigma",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/f19157f2dbf925528ec3c21558a0d955.png",
+        "sha256": "d68c25a58c36cf0db739e6dfe291b4cfe0eb9f6a48af7ea7c6bb81f74cb42efc",
+        "width": 1024,
+        "height": 1024,
+        "provider": "steamgriddb",
+        "credit": "samurainoodles"
+      }
+    },
+    {
+      "system": "snes",
+      "aliases": [
+        "megaman x",
+        "megaman x",
+        "mega man x"
+      ],
+      "title": "Mega Man X",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/e516d6cfe4a19515da92ba25a5e5981b.png",
+        "sha256": "266a05ba967262b1a0067a9ac152971226950a7fef52d7686ad07817e2b5e23d",
+        "width": 1024,
+        "height": 1024,
+        "provider": "steamgriddb",
+        "credit": "samurainoodles"
+      }
+    },
+    {
+      "system": "snes",
+      "aliases": [
+        "super metroid",
+        "super metroid",
+        "super metroid"
+      ],
+      "title": "Super Metroid",
+      "art": {
+        "url": "https://cdn2.steamgriddb.com/grid/2b01a87b00a3e7feb27a859240020b84.png",
+        "sha256": "ee29e0b348fb4d20a379b92dd7aac738e3e77288776aff8a0dc414f0808bbdb1",
+        "width": 1024,
+        "height": 1024,
+        "provider": "steamgriddb",
+        "credit": "Voir la source de la jaquette"
+      }
+    }
+  ]
+}

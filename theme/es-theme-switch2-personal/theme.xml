@@ -1,0 +1,278 @@
+<?xml version='1.0' encoding='utf-8'?>
+<theme defaultView="grid">
+  <formatVersion>7</formatVersion>
+  <view name="system, basic, detailed, video, grid">
+    <image name="background" extra="true">
+      <pos>0 0</pos>
+      <origin>0 0</origin>
+      <size>1 1</size>
+      <path>./assets/home-chrome.png</path>
+      <zIndex>0</zIndex>
+    </image>
+    <image name="logo">
+      <visible>false</visible>
+    </image>
+    <text name="logoText, folderpath">
+      <visible>false</visible>
+    </text>
+    <helpsystem name="help">
+      <pos>2 2</pos>
+      <origin>0 0</origin>
+    </helpsystem>
+    <image name="profileAvatar" extra="true">
+      <path>./assets/avatar.svg</path>
+      <pos>0.045 0.0625</pos>
+      <size>0.05625 0.075</size>
+      <roundCorners>0.5</roundCorners>
+      <zIndex>10</zIndex>
+    </image>
+  </view>
+  <view name="grid">
+    <imagegrid name="gamegrid">
+      <pos>0.05625 0.275</pos>
+      <size>0.94375 0.391666666667</size>
+      <margin>0.028125 0</margin>
+      <padding>10 10 10 10</padding>
+      <scrollDirection>horizontal</scrollDirection>
+      <centerSelection>false</centerSelection>
+      <scrollLoop>false</scrollLoop>
+      <animateSelection>false</animateSelection>
+      <imageSource>boxart</imageSource>
+      <gameImage>./assets/fallback.png</gameImage>
+      <folderImage>./assets/library.png</folderImage>
+      <scrollSound>./assets/focus.wav</scrollSound>
+      <scrollbarSize>0</scrollbarSize>
+      <zIndex>20</zIndex>
+      <autoLayout>0 0</autoLayout>
+    </imagegrid>
+    <gridtile name="default">
+      <size>0.2625 0.35</size>
+      <padding>6 6 6 6</padding>
+      <imageSizeMode>maxSize</imageSizeMode>
+      <selectionMode>full</selectionMode>
+      <backgroundImage>./assets/selection.png</backgroundImage>
+      <backgroundCornerSize>10 10</backgroundCornerSize>
+      <backgroundColor>FFFFFF00</backgroundColor>
+      <imageColor>FFFFFFFF</imageColor>
+    </gridtile>
+    <gridtile name="selected">
+      <size>0.28125 0.375</size>
+      <padding>6 6 6 6</padding>
+      <imageSizeMode>maxSize</imageSizeMode>
+      <selectionMode>full</selectionMode>
+      <backgroundImage>./assets/selection.png</backgroundImage>
+      <backgroundCornerSize>10 10</backgroundCornerSize>
+      <backgroundColor>FFFFFFFF</backgroundColor>
+      <imageColor>FFFFFFFF</imageColor>
+    </gridtile>
+    <text name="gridtile, gridtile_selected">
+      <visible>false</visible>
+      <fontPath>./assets/Jost.ttf</fontPath>
+      <fontSize>0.027</fontSize>
+      <color>202020</color>
+    </text>
+    <text name="md_name">
+      <pos>0.078125 0.219</pos>
+      <size>0.87 0.05</size>
+      <fontPath>./assets/Jost.ttf</fontPath>
+      <fontSize>0.03125</fontSize>
+      <alignment>left</alignment>
+      <verticalAlignment>center</verticalAlignment>
+      <color>007DA9</color>
+      <forceUppercase>false</forceUppercase>
+      <zIndex>40</zIndex>
+    </text>
+    <image name="md_image, md_thumbnail, md_marquee">
+      <visible>false</visible>
+    </image>
+    <video name="md_video">
+      <visible>false</visible>
+    </video>
+    <text name="md_description, md_lbl_rating, md_lbl_releasedate, md_lbl_developer, md_lbl_publisher, md_lbl_genre, md_lbl_players, md_lbl_lastplayed, md_lbl_playcount, md_lbl_gametime, md_developer, md_publisher, md_genre, md_players, md_playcount, md_gametime">
+      <pos>2 2</pos>
+      <visible>false</visible>
+    </text>
+    <datetime name="md_releasedate, md_lastplayed">
+      <pos>2 2</pos>
+      <visible>false</visible>
+    </datetime>
+    <rating name="md_rating">
+      <pos>2 2</pos>
+      <visible>false</visible>
+    </rating>
+    <sound name="launch">
+      <path>./assets/launch.wav</path>
+    </sound>
+    <sound name="back">
+      <path>./assets/back.wav</path>
+    </sound>
+    <sound name="menuOpen">
+      <path>./assets/confirm.wav</path>
+    </sound>
+    <sound name="focus">
+      <path>./assets/focus.wav</path>
+    </sound>
+    <text name="switchHomeMode" extra="false">
+      <text>enabled</text>
+      <visible>false</visible>
+    </text>
+    <image name="switchHomeAllTile" extra="false">
+      <path>./assets/library.png</path>
+    </image>
+    <image name="switchHomeSettingsSelector" extra="false">
+      <path>./assets/dock-selection.png</path>
+      <pos>0.433 0.76</pos>
+      <size>0.075 0.1</size>
+      <visible>false</visible>
+      <zIndex>50</zIndex>
+    </image>
+    <image name="switchHomePowerSelector" extra="false">
+      <path>./assets/dock-selection.png</path>
+      <pos>0.517 0.76</pos>
+      <size>0.075 0.1</size>
+      <visible>false</visible>
+      <zIndex>50</zIndex>
+    </image>
+    <text name="switchHomeDockLabel" extra="false">
+      <pos>0.25 0.705</pos>
+      <size>0.5 0.04</size>
+      <text />
+      <color>007DA9</color>
+      <fontPath>./assets/Jost.ttf</fontPath>
+      <fontSize>0.03125</fontSize>
+      <alignment>center</alignment>
+      <visible>false</visible>
+      <zIndex>50</zIndex>
+    </text>
+    <text name="switchHomeAllTitle" extra="false">
+      <pos>0.078125 0.219</pos>
+      <size>0.87 0.05</size>
+      <text>Tous les jeux</text>
+      <color>007DA9</color>
+      <fontPath>./assets/Jost.ttf</fontPath>
+      <fontSize>0.03125</fontSize>
+      <alignment>left</alignment>
+      <visible>false</visible>
+      <zIndex>50</zIndex>
+    </text>
+    <image name="switchHomeAllTileSelected" extra="false">
+      <path>./assets/library-selected.png</path>
+    </image>
+  </view>
+  <view name="system">
+    <carousel name="systemcarousel">
+      <type>horizontal</type>
+      <pos>0.072 0.295</pos>
+      <size>0.928 0.35</size>
+      <color>FFFFFF00</color>
+      <logoSize>0.2625 0.35</logoSize>
+      <logoScale>1</logoScale>
+      <maxLogoCount>1</maxLogoCount>
+    </carousel>
+    <image name="logo">
+      <path>./assets/library.png</path>
+      <visible>true</visible>
+    </image>
+    <text name="systemInfo">
+      <visible>false</visible>
+    </text>
+    <text name="libraryTitle" extra="true">
+      <text>Tous les jeux</text>
+      <pos>0.078125 0.219</pos>
+      <size>0.87 0.05</size>
+      <fontPath>./assets/Jost.ttf</fontPath>
+      <fontSize>0.03125</fontSize>
+      <color>007DA9</color>
+    </text>
+  </view>
+  <view name="basic, detailed, video">
+    <textlist name="gamelist">
+      <pos>0.072 0.22</pos>
+      <size>0.86 0.46</size>
+      <fontPath>./assets/Jost.ttf</fontPath>
+      <fontSize>0.038</fontSize>
+      <primaryColor>202020</primaryColor>
+      <selectedColor>007DA9</selectedColor>
+      <selectorColor>FFFFFF00</selectorColor>
+      <scrollSound>./assets/focus.wav</scrollSound>
+    </textlist>
+  </view>
+  <view name="screen">
+    <text name="clock">
+      <pos>0.795 0.078</pos>
+      <size>0.085 0.045</size>
+      <fontPath>./assets/Jost.ttf</fontPath>
+      <fontSize>0.028</fontSize>
+      <color>202020</color>
+      <alignment>right</alignment>
+      <verticalAlignment>center</verticalAlignment>
+    </text>
+    <batteryIndicator name="batteryIndicator">
+      <pos>0.884 0.084</pos>
+      <size>0.071 0.0275</size>
+      <color>202020</color>
+      <horizontalAlignment>right</horizontalAlignment>
+      <itemSpacing>0.013</itemSpacing>
+      <networkIcon>./assets/network.svg</networkIcon>
+      <incharge>./assets/battery-charge.svg</incharge>
+      <full>./assets/battery-full.svg</full>
+      <at75>./assets/battery-75.svg</at75>
+      <at50>./assets/battery-50.svg</at50>
+      <at25>./assets/battery-25.svg</at25>
+      <empty>./assets/battery-empty.svg</empty>
+    </batteryIndicator>
+    <controllerActivity name="controllerActivity">
+      <visible>false</visible>
+    </controllerActivity>
+  </view>
+  <view name="menu">
+    <menuBackground name="menubg">
+      <color>EFEFEF</color>
+    </menuBackground>
+    <menuText name="menutext, menutitle">
+      <fontPath>./assets/Jost.ttf</fontPath>
+      <fontSize>0.038</fontSize>
+      <color>202020</color>
+      <selectorColor>00B9CF</selectorColor>
+      <separatorColor>CCCCCC</separatorColor>
+    </menuText>
+    <menuText name="menufooter, menutextsmall">
+      <fontPath>./assets/Jost.ttf</fontPath>
+      <fontSize>0.029</fontSize>
+      <color>555555</color>
+    </menuText>
+  </view>
+  <customView name="switchlibrary" inherits="grid">
+    <image name="background">
+      <path>./assets/library-chrome.png</path>
+    </image>
+    <imagegrid name="gamegrid">
+      <pos>0.05625 0.2</pos>
+      <size>0.8875 0.620833333333</size>
+      <margin>0.025 0.054166666667</margin>
+      <autoLayout>4 2</autoLayout>
+      <autoLayoutSelectedZoom>1.08</autoLayoutSelectedZoom>
+      <scrollDirection>vertical</scrollDirection>
+      <centerSelection>false</centerSelection>
+      <scrollLoop>false</scrollLoop>
+      <scrollbarSize>0</scrollbarSize>
+      <padding>12 12 12 12</padding>
+    </imagegrid>
+    <text name="md_name">
+      <pos>0.078125 0.15</pos>
+      <size>0.85 0.05</size>
+    </text>
+    <image name="switchHomeSettingsSelector" extra="false">
+      <visible>false</visible>
+    </image>
+    <image name="switchHomePowerSelector" extra="false">
+      <visible>false</visible>
+    </image>
+    <text name="switchHomeDockLabel" extra="false">
+      <visible>false</visible>
+    </text>
+    <text name="switchHomeAllTitle" extra="false">
+      <visible>false</visible>
+    </text>
+  </customView>
+</theme>

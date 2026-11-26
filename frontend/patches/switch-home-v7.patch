@@ -1,0 +1,1450 @@
+diff --git a/es-app/CMakeLists.txt b/es-app/CMakeLists.txt
+index c76dcac..0ccd6a5 100644
+--- a/es-app/CMakeLists.txt
++++ b/es-app/CMakeLists.txt
+@@ -41,6 +41,7 @@ set(ES_HEADERS
+ 	${CMAKE_CURRENT_SOURCE_DIR}/src/guis/GuiGamelistOptions.h    
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/guis/GuiGeneralScreensaverOptions.h 
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/guis/GuiMenu.h
++    ${CMAKE_CURRENT_SOURCE_DIR}/src/guis/GuiSwitchSettings.h
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/guis/GuiSettings.h    
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/guis/GuiScraperStart.h	
+ 	${CMAKE_CURRENT_SOURCE_DIR}/src/guis/GuiScraperSettings.h
+@@ -170,6 +171,7 @@ set(ES_SOURCES
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/guis/GuiGamelistOptions.cpp    
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/guis/GuiGeneralScreensaverOptions.cpp    
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/guis/GuiMenu.cpp
++    ${CMAKE_CURRENT_SOURCE_DIR}/src/guis/GuiSwitchSettings.cpp
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/guis/GuiSettings.cpp    
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/guis/GuiScraperStart.cpp	
+ 	${CMAKE_CURRENT_SOURCE_DIR}/src/guis/GuiScraperSettings.cpp	
+diff --git a/es-app/src/guis/GuiMenu.cpp b/es-app/src/guis/GuiMenu.cpp
+index 34cfef8..8bdfee9 100644
+--- a/es-app/src/guis/GuiMenu.cpp
++++ b/es-app/src/guis/GuiMenu.cpp
+@@ -1,4 +1,5 @@
+ #include "guis/GuiMenu.h"
++#include "guis/GuiSwitchSettings.h"
+ 
+ #include "components/OptionListComponent.h"
+ #include "components/SliderComponent.h"
+@@ -119,6 +120,14 @@
+ #define fake_gettext_resolution_max_1K  _("maximum 1920x1080")
+ #define fake_gettext_resolution_max_640 _("maximum 640x480")
+ 
++GuiComponent* GuiMenu::createMainMenu(Window* window)
++{
++ if(Settings::getInstance()->getString("ThemeSet")=="es-theme-switch2-personal" &&
++    !UIModeController::getInstance()->isUIModeKid() && !UIModeController::getInstance()->isUIModeKiosk())
++  return new GuiSwitchSettings(window);
++ return new GuiMenu(window);
++}
++
+ GuiMenu::GuiMenu(Window *window, bool animate) : GuiComponent(window), mMenu(window, _("MAIN MENU").c_str()), mVersion(window)
+ {
+ 	// MAIN MENU
+@@ -3977,7 +3986,7 @@ void GuiMenu::openUISettings()
+ 		if (s->getVariable("reloadGuiMenu"))
+ 		{
+ 			delete pthis;
+-			window->pushGui(new GuiMenu(window));
++			window->pushGui(GuiMenu::createMainMenu(window));
+ 		}
+ 	});
+ 
+diff --git a/es-app/src/guis/GuiMenu.h b/es-app/src/guis/GuiMenu.h
+index 37588b8..c2e9444 100644
+--- a/es-app/src/guis/GuiMenu.h
++++ b/es-app/src/guis/GuiMenu.h
+@@ -28,6 +28,7 @@ class GuiMenu : public GuiComponent
+ public:
+         GuiMenu(Window* window, bool animate = true);
+ 
++        static GuiComponent* createMainMenu(Window* window);
+         bool input(InputConfig* config, Input input) override;
+         void onSizeChanged() override;
+         std::vector<HelpPrompt> getHelpPrompts() override;      
+@@ -42,6 +43,7 @@ public:
+         static void editKeyboardMappings(Window *window, IKeyboardMapContainer* mapping, bool editable);
+ 
+ private:
++        friend class GuiSwitchSettings;
+         void addEntry(const std::string& name, bool add_arrow, const std::function<void()>& func, const std::string iconName = "");
+         void addVersionInfo();
+         void openCollectionSystemSettings();
+diff --git a/es-app/src/guis/GuiSettings.cpp b/es-app/src/guis/GuiSettings.cpp
+index a83753b..6377e7b 100644
+--- a/es-app/src/guis/GuiSettings.cpp
++++ b/es-app/src/guis/GuiSettings.cpp
+@@ -25,7 +25,7 @@ GuiSettings::GuiSettings(Window* window,
+ 	if (!customButton.empty() && func != nullptr && customButton != "-----")
+ 		mMenu.addButton(customButton, customButton, [this, func] { func(this); });
+ 
+-	if (customButton != "-----")
++	if (customButton != "-----" && !mMenu.isSwitchStyle())
+ 		mMenu.addButton(_("BACK"), _("go back"), [this] { close(); });
+ 
+ 	setSize((float)Renderer::getScreenWidth(), (float)Renderer::getScreenHeight());
+diff --git a/es-app/src/views/ViewController.cpp b/es-app/src/views/ViewController.cpp
+index b4f6ea9..87ca059 100644
+--- a/es-app/src/views/ViewController.cpp
++++ b/es-app/src/views/ViewController.cpp
+@@ -893,7 +893,7 @@ bool ViewController::input(InputConfig* config, Input input)
+ 	if(config->isMappedTo("start", input) && input.value != 0)
+ 	{
+ 		// open menu
+-		mWindow->pushGui(new GuiMenu(mWindow));
++		mWindow->pushGui(GuiMenu::createMainMenu(mWindow));
+ 		return true;
+ 	}
+ 
+@@ -1280,7 +1280,7 @@ std::vector<HelpPrompt> ViewController::getHelpPrompts()
+ 	prompts = mCurrentView->getHelpPrompts();
+ 
+ 	if (!UIModeController::getInstance()->isUIModeKid())
+-		prompts.push_back(HelpPrompt("start", _("MENU"), [&] { mWindow->pushGui(new GuiMenu(mWindow)); }));
++		prompts.push_back(HelpPrompt("start", _("MENU"), [&] { mWindow->pushGui(GuiMenu::createMainMenu(mWindow)); }));
+ 
+ 	return prompts;
+ }
+diff --git a/es-app/src/views/gamelist/GridGameListView.cpp b/es-app/src/views/gamelist/GridGameListView.cpp
+index 456004f..54ddc06 100644
+--- a/es-app/src/views/gamelist/GridGameListView.cpp
++++ b/es-app/src/views/gamelist/GridGameListView.cpp
+@@ -12,11 +12,45 @@
+ #include "guis/GuiGamelistOptions.h"
+ #include "GameNameFormatter.h"
+ #include "utils/Randomizer.h"
++#include "guis/GuiMenu.h"
++#include "guis/GuiMsgBox.h"
++#include "utils/Platform.h"
++
++namespace
++{
++// Never infer the back-button action from translated button labels.
++class SwitchHomeShutdownDialog final : public GuiMsgBox
++{
++public:
++	explicit SwitchHomeShutdownDialog(Window* window) :
++		GuiMsgBox(window, "Éteindre la console ?", "Non", nullptr, "Oui",
++			[] { Utils::Platform::quitES(Utils::Platform::SHUTDOWN); }) { }
++
++	bool input(InputConfig* config, Input input) override
++	{
++		const bool unconfiguredKey = config->getDeviceId() == DEVICE_KEYBOARD &&
++			!config->isConfigured() && input.type == TYPE_KEY &&
++			(input.id == SDLK_RETURN || input.id == SDLK_ESCAPE || input.id == SDLK_SPACE);
++		if (input.value && (config->isMappedTo(BUTTON_BACK, input) || unconfiguredKey ||
++			(!config->isConfigured() && input.type == TYPE_BUTTON)))
++		{
++			delete this;
++			return true;
++		}
++		return GuiMsgBox::input(config, input);
++	}
++};
++}
+ 
+ GridGameListView::GridGameListView(Window* window, FolderData* root, const std::shared_ptr<ThemeData>& theme, std::string themeName, Vector2f gridSize) :
+ 	ISimpleGameListView(window, root),
+ 	mGrid(window),
+-	mDetails(this, &mGrid, mWindow, DetailedContainer::GridView)
++	mSwitchLibraryTile(new FileData(PLACEHOLDER, "<all-games>", root->getSystem())),
++	mDetails(this, &mGrid, mWindow, DetailedContainer::GridView),
++	mSwitchSettingsSelector(window),
++	mSwitchPowerSelector(window),
++	mSwitchDockLabel(window),
++	mSwitchAllTitle(window)
+ {
+ 	// Let DetailedContainer handle extras with activation scripts
+ 	mExtraMode = ThemeData::ExtraImportType::WITHOUT_ACTIVATESTORYBOARD;
+@@ -32,6 +66,29 @@ GridGameListView::GridGameListView(Window* window, FolderData* root, const std::
+ 	mGrid.setDefaultZIndex(20);
+ 	mGrid.setCursorChangedCallback([&](const CursorState& /*state*/) { updateInfoPanel(); });
+ 	addChild(&mGrid);
++	mSwitchBaseView = themeName;
++	mSwitchLibraryTile->setMetadata(MetaDataId::Name, "Tous les jeux");
++	mGrid.setTileDecorator([this](FileData* const& file, const std::shared_ptr<GridTileComponent>& tile)
++	{
++		if (!mSwitchHome.enabled) return;
++		if (mSwitchHome.library || file != mSwitchLibraryTile.get())
++		{
++			tile->setActionImages("", "");
++			return;
++		}
++		const auto normal = mTheme->getElement("grid", "switchHomeAllTile", "image");
++		const auto selected = mTheme->getElement("grid", "switchHomeAllTileSelected", "image");
++		tile->setActionImages(normal && normal->has("path") ? normal->get<std::string>("path") : "",
++			selected && selected->has("path") ? selected->get<std::string>("path") : "");
++	});
++	mSwitchSettingsSelector.setDefaultZIndex(50);
++	mSwitchPowerSelector.setDefaultZIndex(50);
++	mSwitchDockLabel.setDefaultZIndex(50);
++	mSwitchAllTitle.setDefaultZIndex(50);
++	addChild(&mSwitchSettingsSelector);
++	addChild(&mSwitchPowerSelector);
++	addChild(&mSwitchDockLabel);
++	addChild(&mSwitchAllTitle);
+ 	
+ 	if (!themeName.empty())
+ 		setThemeName(themeName);
+@@ -42,6 +99,13 @@ GridGameListView::GridGameListView(Window* window, FolderData* root, const std::
+ 	updateInfoPanel();
+ }
+ 
++GridGameListView::~GridGameListView()
++{
++	mGrid.setCursorChangedCallback(nullptr);
++	mGrid.setTileDecorator(nullptr);
++	mGrid.clear();
++}
++
+ void GridGameListView::onShow()
+ {
+ 	ISimpleGameListView::onShow();
+@@ -69,6 +133,13 @@ void GridGameListView::resetLastCursor()
+ 
+ void GridGameListView::setCursor(FileData* cursor)
+ {
++	if (mSwitchHome.enabled && !mSwitchHome.library && cursor &&
++		!cursor->isPlaceHolder() && !mGrid.setCursor(cursor))
++	{
++		switchHomeSetLibrary(true);
++		mGrid.setCursor(cursor);
++		return;
++	}
+ 	if (cursor && !mGrid.setCursor(cursor) && !cursor->isPlaceHolder())
+ 	{
+ 		std::stack<FileData*> stack;
+@@ -94,6 +165,8 @@ std::string GridGameListView::getQuickSystemSelectLeftButton()
+ 
+ bool GridGameListView::input(InputConfig* config, Input input)
+ {
++	if (switchHomeInput(config, input))
++		return true;
+ 	/*
+ 	if (!UIModeController::getInstance()->isUIModeKid() && config->isMappedTo("select", input) && input.value)
+ 	{
+@@ -147,7 +220,33 @@ void GridGameListView::populateList(const std::vector<FileData*>& files)
+ 	mGrid.clear(); 
+ 	mGrid.resetLastCursor();
+ 
+-	if (files.size() > 0)
++	std::vector<FileData*> homeFiles;
++	const std::vector<FileData*>* visibleFiles = &files;
++	if (mSwitchHome.enabled)
++	{
++        auto isUtility=[](FileData* file) {
++            auto source=file->getSourceFileData();
++            return SwitchHome::isUtility(source->getSystem()->getName(),Utils::FileSystem::getStem(source->getPath()));
++        };
++        if (mSwitchHome.library) {
++            homeFiles=SwitchHome::gamesThenTools(files,isUtility);
++            visibleFiles=&homeFiles;
++            for(std::size_t index=0;index<homeFiles.size();++index)
++                if(isUtility(homeFiles[index]))LOG(LogDebug)<<"SwitchHome utility: index="<<index<<", name="<<homeFiles[index]->getName();
++        }
++        if (!mSwitchHome.library)
++        {
++            for (auto file : files)
++                if (file && file->getType() == GAME && !isUtility(file))
++					homeFiles.push_back(file);
++			homeFiles = SwitchHome::recent(homeFiles, [](FileData* file)
++				{ return file->getMetadata(MetaDataId::LastPlayed); });
++			mSwitchHome.gameCount = homeFiles.size();
++			visibleFiles = &homeFiles;
++		}
++	}
++
++	if (visibleFiles->size() > 0)
+ 	{
+ 		bool showParentFolder = mRoot->getSystem()->getShowParentFolder();
+ 
+@@ -190,16 +289,23 @@ void GridGameListView::populateList(const std::vector<FileData*>& files)
+ 
+ 		GameNameFormatter formatter(mRoot->getSystem());
+ 
+-		for (auto file : files)
++		for (auto file : *visibleFiles)
+ 			mGrid.add(formatter.getDisplayName(file, file->getType() == FOLDER && Utils::FileSystem::exists(getImagePath(file))), getImagePath(file), file);
+ 
+ 		// if we have the ".." PLACEHOLDER, then select the first game instead of the placeholder
+ 		if (showParentFolder && mCursorStack.size() && mGrid.size() > 1 && mGrid.getCursorIndex() == 0)
+ 			mGrid.setCursorIndex(1);
+ 	}
+-	else
++	else if (!mSwitchHome.enabled || mSwitchHome.library)
+ 		addPlaceholder();
+ 
++	if (mSwitchHome.enabled && !mSwitchHome.library)
++	{
++		const auto tile = mTheme->getElement("grid", "switchHomeAllTile", "image");
++		const auto path = tile && tile->has("path") ? tile->get<std::string>("path") : "";
++		mGrid.add(mSwitchLibraryTile->getName(), path, mSwitchLibraryTile.get());
++	}
++
+ 	updateFolderPath();
+ 
+ 	mGrid.update(0);
+@@ -210,10 +316,30 @@ void GridGameListView::populateList(const std::vector<FileData*>& files)
+ 
+ void GridGameListView::onThemeChanged(const std::shared_ptr<ThemeData>& theme)
+ {
++	const auto marker = theme->getElement("grid", "switchHomeMode", "text");
++	mSwitchHome.enabled = mRoot == mRoot->getSystem()->getRootFolder() &&
++		mRoot->getSystem()->getName() == "all" && theme->hasView("switchlibrary") &&
++		marker && marker->has("text") && marker->get<std::string>("text") == "enabled";
++	LOG(LogDebug) << "SwitchHome theme: enabled=" << mSwitchHome.enabled << ", root=" << mRoot->getSystem()->getName() << ", libraryView=" << theme->hasView("switchlibrary");
++	if (!mSwitchHome.enabled)
++	{
++		mSwitchHome.library = false;
++		mSwitchHome.area = SwitchHome::Area::Games;
++	}
+ 	ISimpleGameListView::onThemeChanged(theme);
+ 
++	// The home screen is always a carousel, independently of pixel rounding or
++	// a user grid-size override. The full library retains its 4x2 layout.
++	mGrid.setRowCountOverride(mSwitchHome.enabled && !mSwitchHome.library ? 1 : 0);
++	if (mSwitchHome.enabled) mGrid.setGridSizeOverride(Vector2f::Zero());
+ 	mGrid.applyTheme(theme, getName(), "gamegrid", ThemeFlags::ALL);
+ 	mDetails.onThemeChanged(theme);
++	mSwitchSettingsSelector.applyTheme(theme, getName(), "switchHomeSettingsSelector", ThemeFlags::ALL);
++	mSwitchPowerSelector.applyTheme(theme, getName(), "switchHomePowerSelector", ThemeFlags::ALL);
++	mSwitchDockLabel.applyTheme(theme, getName(), "switchHomeDockLabel", ThemeFlags::ALL);
++	mSwitchAllTitle.applyTheme(theme, getName(), "switchHomeAllTitle", ThemeFlags::ALL);
++	updateSwitchHomeDecorations();
++	sortChildren();
+ 	updateInfoPanel();
+ }
+ 
+@@ -228,8 +354,12 @@ void GridGameListView::updateInfoPanel()
+ 	updateThemeExtrasBindings();
+ 
+ 	FileData* file = (mGrid.size() == 0 || mGrid.isScrolling()) ? NULL : mGrid.getSelected();
++	if (mSwitchHome.enabled && (mSwitchHome.area != SwitchHome::Area::Games ||
++		file == mSwitchLibraryTile.get()))
++		file = nullptr;
+ 	bool isClearing = mGrid.getObjects().size() == 0 && mGrid.getCursorIndex() == 0 && mGrid.getScrollingVelocity() == 0;
+ 	mDetails.updateControls(file, isClearing, mGrid.getCursorIndex() - mGrid.getLastCursor());
++	updateSwitchHomeDecorations();
+ }
+ 
+ void GridGameListView::addPlaceholder()
+@@ -241,6 +371,11 @@ void GridGameListView::addPlaceholder()
+ 
+ void GridGameListView::launch(FileData* game)
+ {
++	if (mSwitchHome.enabled && game == mSwitchLibraryTile.get())
++	{
++		switchHomeSetLibrary(true);
++		return;
++	}
+ 	Vector3f target = mDetails.getLaunchTarget();
+ 	if (target == Vector3f(Renderer::getScreenWidth() / 2.0f, Renderer::getScreenHeight() / 2.0f, 0))
+ 	{
+@@ -289,7 +424,9 @@ int GridGameListView::getCursorIndex()
+ 
+ std::vector<FileData*> GridGameListView::getFileDataEntries()
+ {
+-	return mGrid.getObjects();
++	auto files = mGrid.getObjects();
++	files.erase(std::remove(files.begin(), files.end(), mSwitchLibraryTile.get()), files.end());
++	return files;
+ }
+ 
+ void GridGameListView::update(int deltaTime)
+@@ -318,6 +455,8 @@ void GridGameListView::moveToRandomGame()
+ 
+ void GridGameListView::onLongMouseClick(GuiComponent* component)
+ {
++	if (mSwitchHome.enabled && getCursor() == mSwitchLibraryTile.get())
++		return;
+ 	if (component != &mGrid)
+ 		return;
+ 
+@@ -329,5 +468,111 @@ void GridGameListView::onLongMouseClick(GuiComponent* component)
+ 
+ bool GridGameListView::onMouseWheel(int delta)
+ {
++	if (mSwitchHome.enabled && mSwitchHome.area != SwitchHome::Area::Games)
++		return true;
+ 	return mGrid.onMouseWheel(delta);
+-}
+\ No newline at end of file
++}
++
++void GridGameListView::updateSwitchHomeDecorations()
++{
++	using namespace SwitchHome;
++	const bool dock = mSwitchHome.enabled && !mSwitchHome.library;
++	mSwitchSettingsSelector.setVisible(dock && mSwitchHome.area == Area::Settings);
++	mSwitchPowerSelector.setVisible(dock && mSwitchHome.area == Area::Power);
++	mSwitchDockLabel.setVisible(dock && mSwitchHome.area != Area::Games);
++	if (dock && mSwitchHome.area != Area::Games)
++		mSwitchDockLabel.setText(mSwitchHome.area == Area::Settings ? "Paramètres" : "Éteindre");
++	const bool showAllTitle = dock && mSwitchHome.area == Area::Games &&
++		mGrid.size() && getCursor() == mSwitchLibraryTile.get();
++	mSwitchAllTitle.setText(showAllTitle ? "Tous les jeux" : "");
++	mSwitchAllTitle.setVisible(showAllTitle);
++	if (!dock || mSwitchHome.area == Area::Games) mSwitchDockLabel.setText("");
++	if (mSwitchHome.enabled)
++	{
++		auto tile = mGrid.size() ? mGrid.getSelectedTile() : nullptr;
++		if (tile) tile->setSelected(mSwitchHome.area == Area::Games, false, nullptr, true);
++	}
++}
++
++void GridGameListView::switchHomeSetLibrary(bool open)
++{
++	if (open) mSwitchReturnCursor = mGrid.getCursorIndex();
++	mSwitchHome.library = open;
++	mSwitchHome.area = SwitchHome::Area::Games;
++	mGrid.stopScrolling();
++	mGrid.cancelAllAnimations();
++	// Re-read the real collection rather than reusing the carousel's display entries.
++	// The synthetic library action can never be part of this source list.
++	const auto children = mRoot->getChildrenListToDisplay();
++	std::vector<FileData*> files;
++	for (auto file : children)
++		if (file && file != mSwitchLibraryTile.get() && file->getType() == GAME)
++			files.push_back(file);
++	mCursorStack = std::stack<FileData*>();
++	setThemeName(open ? "switchlibrary" : mSwitchBaseView);
++	setTheme(mTheme);
++	populateList(files);
++	mGrid.resetViewportToFirst();
++	if (!open && mGrid.size())
++		mGrid.setCursorIndex(std::min(mSwitchReturnCursor, static_cast<int>(mGrid.size()) - 1));
++	updateInfoPanel();
++}
++
++bool GridGameListView::switchHomeInput(InputConfig* config, Input input)
++{
++	using namespace SwitchHome;
++	if (!mSwitchHome.enabled) return false;
++	struct Mapping { const char* button; Key key; };
++	const Mapping mappings[] = {{"left",Key::Left},{"right",Key::Right},
++		{"up",Key::Up},{"down",Key::Down},{BUTTON_OK,Key::Confirm},{BUTTON_BACK,Key::Back}};
++	for (const auto& mapping : mappings)
++	{
++		if (!config->isMappedLike(mapping.button,input)) continue;
++		const auto bit = std::uint32_t(1) << static_cast<unsigned>(mapping.key);
++		if (!input.value)
++		{
++			if (!(mSwitchConsumedInput & bit)) return false;
++			mSwitchConsumedInput &= ~bit;
++			return true;
++		}
++		const auto action = mSwitchHome.press(mapping.key,mGrid.getCursorIndex());
++		LOG(LogDebug) << "SwitchHome input: key=" << static_cast<int>(mapping.key) << ", cursor=" << mGrid.getCursorIndex() << ", action=" << static_cast<int>(action);
++		if (action == Action::Native) return false;
++		mSwitchConsumedInput |= bit;
++		mGrid.stopScrolling();
++		if (action == Action::FocusChanged)
++			Sound::getFromTheme(mTheme,getName(),mapping.key == Key::Back ? "back" : "focus")->play();
++		else if (action == Action::ShowLibrary)
++		{
++			Sound::getFromTheme(mTheme,getName(),"menuOpen")->play();
++			switchHomeSetLibrary(true);
++		}
++		else if (action == Action::ShowHome)
++		{
++			Sound::getFromTheme(mTheme,getName(),"back")->play();
++			switchHomeSetLibrary(false);
++		}
++		else if (action == Action::OpenSettings)
++		{
++			// The modal receives the matching key-up; do not retain it in this view.
++			mSwitchConsumedInput = 0;
++			Sound::getFromTheme(mTheme,getName(),"menuOpen")->play();
++			mWindow->pushGui(GuiMenu::createMainMenu(mWindow));
++		}
++		else if (action == Action::ConfirmShutdown)
++		{
++			mSwitchConsumedInput = 0;
++			Sound::getFromTheme(mTheme,getName(),"menuOpen")->play();
++			// Default to NO. Shutdown uses KNULLI's normal save-and-exit path.
++			mWindow->pushGui(new SwitchHomeShutdownDialog(mWindow));
++		}
++		updateInfoPanel();
++		return true;
++	}
++	// The library action is not a game: suppress game-only shortcuts on that tile.
++	if (getCursor() == mSwitchLibraryTile.get() &&
++		(config->isMappedTo("select",input) || config->isMappedTo("x",input) || config->isMappedTo("y",input)))
++		return true;
++	if (config->isMappedLike("l2",input) || config->isMappedLike("r2",input)) return true;
++	return false;
++}
+diff --git a/es-app/src/views/gamelist/GridGameListView.h b/es-app/src/views/gamelist/GridGameListView.h
+index 2e072bf..42ed740 100644
+--- a/es-app/src/views/gamelist/GridGameListView.h
++++ b/es-app/src/views/gamelist/GridGameListView.h
+@@ -8,6 +8,8 @@
+ #include "views/gamelist/ISimpleGameListView.h"
+ #include "views/gamelist/BasicGameListView.h"
+ #include "DetailedContainer.h"
++#include "SwitchHomeModel.h"
++#include <cstdint>
+ 
+ class VideoComponent;
+ 
+@@ -16,6 +18,8 @@ class GridGameListView : public ISimpleGameListView, public ILongMouseClickEvent
+ public:
+ 	GridGameListView(Window* window, FolderData* root, const std::shared_ptr<ThemeData>& theme, std::string customThemeName = "", Vector2f gridSize = Vector2f(0,0));
+ 
++	virtual ~GridGameListView() override;
++
+ 	virtual void onThemeChanged(const std::shared_ptr<ThemeData>& theme) override;
+ 
+ 	virtual FileData* getCursor() override;
+@@ -56,7 +60,19 @@ protected:
+ 	ImageGridComponent<FileData*> mGrid;
+ 
+ private:
++	std::unique_ptr<FileData> mSwitchLibraryTile;
+ 	DetailedContainerHost mDetails;
++	SwitchHome::Model mSwitchHome;
++	std::string mSwitchBaseView;
++	int mSwitchReturnCursor = 0;
++	std::uint32_t mSwitchConsumedInput = 0;
++	ImageComponent mSwitchSettingsSelector;
++	ImageComponent mSwitchPowerSelector;
++	TextComponent mSwitchDockLabel;
++	TextComponent mSwitchAllTitle;
++	bool switchHomeInput(InputConfig* config, Input input);
++	void switchHomeSetLibrary(bool open);
++	void updateSwitchHomeDecorations();
+ 
+ 	void updateInfoPanel();
+ 	const std::string getImagePath(FileData* file);
+diff --git a/es-core/src/components/ButtonComponent.cpp b/es-core/src/components/ButtonComponent.cpp
+index 7dba36c..de1e0ee 100644
+--- a/es-core/src/components/ButtonComponent.cpp
++++ b/es-core/src/components/ButtonComponent.cpp
+@@ -5,6 +5,7 @@
+ #include "TextToSpeech.h"
+ #include "Settings.h"
+ #include "Window.h"
++#include "components/SwitchSettingsStyle.h"
+ #include "utils/HtmlColor.h"
+ 
+ #define TEXT_PADDING Math::max(12, Renderer::getScreenWidth() * 0.014)
+@@ -135,7 +136,11 @@ void ButtonComponent::render(const Transform4x4f& parentTrans)
+ {
+ 	Transform4x4f trans = parentTrans * getTransform();
+ 
+-	if (mRenderNonFocusedBackground || mFocused)
++    if(SwitchSettingsStyle::active()) {
++        Renderer::setMatrix(trans);
++        if(mFocused)SwitchSettingsStyle::selection(0,0,mSize.x(),mSize.y());
++        else Renderer::drawRoundRect(0,0,mSize.x(),mSize.y(),5,0xFFFFFFFF);
++    } else if (mRenderNonFocusedBackground || mFocused)
+ 		mBox.render(trans);
+ 	else
+ 	{
+@@ -165,7 +170,7 @@ void ButtonComponent::render(const Transform4x4f& parentTrans)
+ 		trans = trans.translate(centerOffset);
+ 
+ 		Renderer::setMatrix(trans);
+-		mTextCache->setColor(getCurTextColor());
++		mTextCache->setColor(SwitchSettingsStyle::active()?SwitchSettingsStyle::Ink:getCurTextColor());
+ 		mFont->renderTextCache(mTextCache.get());
+ 		trans = trans.translate(-centerOffset);
+ 	}
+diff --git a/es-core/src/components/ComponentList.cpp b/es-core/src/components/ComponentList.cpp
+index 9c8a852..8fcec4f 100644
+--- a/es-core/src/components/ComponentList.cpp
++++ b/es-core/src/components/ComponentList.cpp
+@@ -7,6 +7,7 @@
+ #include "components/SliderComponent.h"
+ #include "components/OptionListComponent.h"
+ #include "InputManager.h"
++#include "components/SwitchSettingsStyle.h"
+ 
+ #define TOTAL_HORIZONTAL_PADDING_PX 20
+ 
+@@ -326,7 +327,8 @@ void ComponentList::render(const Transform4x4f& parentTrans)
+ 	unsigned int selectedColor = menuTheme->Text.selectedColor;
+ 	unsigned int bgColor = menuTheme->Background.color;
+ 	unsigned int separatorColor = menuTheme->Text.separatorColor;
+-	unsigned int textColor = menuTheme->Text.color;
++	unsigned int textColor = mSwitchStyle?SwitchSettingsStyle::Ink:menuTheme->Text.color;
++	if(mSwitchStyle){selectedColor=SwitchSettingsStyle::Ink;separatorColor=SwitchSettingsStyle::Line;}
+ 	bool selectorGradientHorz = menuTheme->Text.selectorGradientType;
+ 
+ 	Transform4x4f trans = parentTrans * getTransform();
+@@ -358,7 +360,8 @@ void ComponentList::render(const Transform4x4f& parentTrans)
+ 			{
+ 				Renderer::setMatrix(trans);
+ 
+-				if (selectorColor != bgColor && (selectorColor & 0xFF) != 0)
++                if(mSwitchStyle)SwitchSettingsStyle::selection(1,mSelectorBarOffset+2,mSize.x()-2,rowHeight-4,Renderer::getScreenHeight()/480.f);
++                else if (selectorColor != bgColor && (selectorColor & 0xFF) != 0)
+ 				{
+ 					Renderer::setMatrix(trans);
+ 					Renderer::drawRect(0.0f, mSelectorBarOffset, mSize.x(), rowHeight,
+@@ -459,7 +462,7 @@ float ComponentList::getRowHeight(const ComponentListRow& row) const
+ 	int sz = row.elements.size();
+ 	if (sz == 0)
+ 		return 0;
+-	else if (sz == 1)
++	else if (sz == 1 && !mSwitchStyle)
+ 		return row.elements[0].component->getSize().y();
+ 
+ 	// returns the highest component height found in the row
+@@ -472,6 +475,7 @@ float ComponentList::getRowHeight(const ComponentListRow& row) const
+ 			height = h;
+ 	}
+ 
++	if(mSwitchStyle)height=std::max(height+14.f, row.group?34.f:58.f)*(Renderer::getScreenHeight()/480.f);
+ 	return height;
+ }
+ 
+@@ -516,10 +520,16 @@ void ComponentList::updateElementSize(const ComponentListRow& row)
+ 	{
+ 		if(it->resize_width)
+ 			resizeVec.push_back(it->component);
+-		else
+-			width -= it->component->getSize().x();
++        else {
++            // A long native option value must leave room for its label in the 4:3 panel.
++            if(mSwitchStyle && it->component->getSize().x()>mSize.x()*0.45f)
++                it->component->setSize(mSize.x()*0.45f,it->component->getSize().y());
++            width -= it->component->getSize().x();
++        }
+ 	}
+ 
++    if(resizeVec.empty())return;
++    if(mSwitchStyle)width=std::max(0.f,width);
+ 	// redistribute the "unused" width equally among the components with resize_width set to true
+ 	width = width / resizeVec.size();
+ 	for(auto it = resizeVec.cbegin(); it != resizeVec.cend(); it++)
+diff --git a/es-core/src/components/ComponentList.h b/es-core/src/components/ComponentList.h
+index d5ca22a..89264db 100644
+--- a/es-core/src/components/ComponentList.h
++++ b/es-core/src/components/ComponentList.h
+@@ -79,6 +79,7 @@ public:
+ 	void addGroup(const std::string& label, bool forceVisible = false);
+ 	void removeLastRowIfGroup();
+ 
++	void setSwitchStyle(bool value){mSwitchStyle=value;}
+ 	void textInput(const char* text) override;
+ 	bool input(InputConfig* config, Input input) override;
+ 	void update(int deltaTime) override;
+@@ -126,6 +127,7 @@ protected:
+ 	}
+ 
+ private:
++	bool mSwitchStyle=false;
+ 	bool mFocused;
+ 	int mOldCursor;
+ 
+diff --git a/es-core/src/components/GridTileComponent.cpp b/es-core/src/components/GridTileComponent.cpp
+index bebe7dd..e88db50 100644
+--- a/es-core/src/components/GridTileComponent.cpp
++++ b/es-core/src/components/GridTileComponent.cpp
+@@ -1233,6 +1233,8 @@ void GridTileComponent::setSelected(bool selected, bool allowAnimation, Vector3f
+ 		handleStoryBoard(selected);
+ 
+ 	mSelected = selected;
++	if (!mActionNormalImage.empty())
++		setImage(selected && !mActionSelectedImage.empty() ? mActionSelectedImage : mActionNormalImage);
+ 
+ 	if (mHasItemTemplate)
+ 		return;
+diff --git a/es-core/src/components/GridTileComponent.h b/es-core/src/components/GridTileComponent.h
+index ee5b9e9..5418608 100644
+--- a/es-core/src/components/GridTileComponent.h
++++ b/es-core/src/components/GridTileComponent.h
+@@ -226,6 +226,19 @@ public:
+ 	void setCheevos(bool favorite);
+ 	bool hasFavoriteMedia();
+ 
++	void setActionImages(const std::string& normal, const std::string& selected)
++	{
++		const bool wasAction = !mActionNormalImage.empty();
++		mActionNormalImage = normal;
++		mActionSelectedImage = selected;
++		if (!normal.empty())
++		{
++			mBackground.setVisible(false);
++			setImage(mSelected && !selected.empty() ? selected : normal);
++		}
++		else if (wasAction)
++			mBackground.setVisible(true);
++	}
+ 	void setSelected(bool selected, bool allowAnimation = true, Vector3f* pPosition = NULL, bool force = false, bool startsVideo = true);
+ 
+ 	void forceSize(Vector2f size, float selectedZoom = 1.0);
+@@ -309,6 +322,8 @@ private:
+ 	bool mVideoPlaying;	
+ 	bool mHasStandardMarquee;
+ 	bool mHasItemTemplate;
++	std::string mActionNormalImage;
++	std::string mActionSelectedImage;
+ };
+ 
+ #endif // ES_CORE_COMPONENTS_GRID_TILE_COMPONENT_H
+diff --git a/es-core/src/components/ImageGridComponent.h b/es-core/src/components/ImageGridComponent.h
+index af67d17..129396e 100644
+--- a/es-core/src/components/ImageGridComponent.h
++++ b/es-core/src/components/ImageGridComponent.h
+@@ -1,4 +1,5 @@
+ #pragma once
++#include <cmath>
+ #ifndef ES_CORE_COMPONENTS_IMAGE_GRID_COMPONENT_H
+ #define ES_CORE_COMPONENTS_IMAGE_GRID_COMPONENT_H
+ 
+@@ -113,6 +114,25 @@ public:
+ 	ImageSource		getImageSource() { return mImageSource; };
+ 
+ 	void setGridSizeOverride(Vector2f size);
++	void setRowCountOverride(int rows) { mRowCountOverride = std::max(0, rows); }
++	void setTileDecorator(const std::function<void(const T&, const std::shared_ptr<GridTileComponent>&)>& callback)
++	{ mTileDecorator = callback; }
++	void resetViewportToFirst()
++	{
++		stopScrolling();
++		this->cancelAllAnimations();
++		mCursor = 0;
++		mStartPosition = 0;
++		mCameraOffset = 0;
++		mLastCursor = -1;
++		mLastCursorState = CursorState::CURSOR_STOPPED;
++		mScrollLoopTiles.clear();
++		mEntriesDirty = true;
++		onCursorChanged(CURSOR_STOPPED);
++		this->cancelAnimation(2);
++		mStartPosition = 0;
++		mCameraOffset = 0;
++	}
+ 
+ 	std::shared_ptr<GridTileComponent> getSelectedTile();
+ 
+@@ -172,6 +192,7 @@ private:
+ 	Vector2f mTileSize;
+ 	Vector2i mGridDimension;
+ 	Vector2f mGridSizeOverride;
++	int mRowCountOverride;
+ 
+ 	std::string mScrollSound;
+ 
+@@ -195,6 +216,7 @@ private:
+ 	ScrollbarComponent mScrollbar;
+ 
+ 	std::function<void(CursorState state)> mCursorChangedCallback;
++	std::function<void(const T&, const std::shared_ptr<GridTileComponent>&)> mTileDecorator;
+ 
+ 	// Mouse
+ 	int		  mPressedCursor;
+@@ -438,6 +460,7 @@ ImageGridComponent<T>::ImageGridComponent(Window* window) : IList<ImageGridData,
+ 	mTimeHoldingButton = -1;
+ 
+ 	mGridSizeOverride = Vector2f::Zero();
++	mRowCountOverride = 0;
+ 	mAutoLayout = Vector2f::Zero();
+ 	mAutoLayoutZoom = 1.0;
+ 
+@@ -728,8 +751,8 @@ void ImageGridComponent<T>::render(const Transform4x4f& parentTrans)
+ 	Vector2i pos(rect.x, rect.y);
+ 	Vector2i size(rect.w, rect.h);
+ 
+-	if (mAutoLayout == Vector2f::Zero() && mLastRowPartial) // If the last row is partial in Retropie, extend clip to show the entire last row 
+-		size.y() = (mTileSize + mMargin).y() * (mGridDimension.y() - 2 * EXTRAITEMS);
++	if (isVertical() && mAutoLayout == Vector2f::Zero() && mLastRowPartial) // Virtual extra rows exist only on the vertical scroll axis.
++		size.y() = std::max(size.y(), (int)((mTileSize + mMargin).y() * (mGridDimension.y() - 2 * EXTRAITEMS)));
+ 
+ 	Renderer::pushClipRect(pos, size);
+ 
+@@ -1356,6 +1379,8 @@ void ImageGridComponent<T>::loadTile(std::shared_ptr<GridTileComponent> tile, ty
+ 	}
+ 	else
+ 		tile->setVideo("");
++	if (mTileDecorator)
++		mTileDecorator(entry.object, tile);
+ }
+ 
+ template<typename T>
+@@ -1419,12 +1444,22 @@ void ImageGridComponent<T>::resetGrid()
+ template<typename T>
+ void ImageGridComponent<T>::calcGridDimension()
+ {
+-	Vector2f gridDimension = (mSize + mMargin) / (mTileSize + mMargin);
++	// Padding reserves space for a selection larger than its cell. Do not count it
++	// as another row/column, otherwise a single-row carousel becomes a grid.
++	Vector2f layoutSize = mSize - Vector2f(mPadding.x() + mPadding.z(), mPadding.y() + mPadding.w());
++	Vector2f gridDimension = (layoutSize + mMargin) / (mTileSize + mMargin);
+ 	if (mAutoLayout.x() != 0 && mAutoLayout.y() != 0)
+ 		gridDimension = mAutoLayout;
+ 
+-	mLastRowPartial = Math::floorf(gridDimension.y()) != gridDimension.y();
+-	mGridDimension = Vector2i((int)gridDimension.x(), Math::ceilf(gridDimension.y()));
++	mLastRowPartial = std::abs(Math::round(gridDimension.y()) - gridDimension.y()) > 0.0001f;
++	mGridDimension = Vector2i((int)(gridDimension.x() + 0.0001f), Math::ceilf(gridDimension.y() - 0.0001f));
++	if (!isVertical() && mRowCountOverride > 0)
++	{
++		mGridDimension.y() = mRowCountOverride;
++		mLastRowPartial = false;
++	}
++	mGridDimension.x() = std::max(1, mGridDimension.x());
++	mGridDimension.y() = std::max(1, mGridDimension.y());
+ 
+ 	// Grid dimension validation
+ 	if (mGridDimension.x() < 1)
+diff --git a/es-core/src/components/MenuComponent.cpp b/es-core/src/components/MenuComponent.cpp
+index 769e932..0a68b30 100644
+--- a/es-core/src/components/MenuComponent.cpp
++++ b/es-core/src/components/MenuComponent.cpp
+@@ -2,6 +2,7 @@
+ #include "components/ButtonComponent.h"
+ #include "components/MultiLineMenuEntry.h"
+ #include "TextToSpeech.h"
++#include "components/SwitchSettingsStyle.h"
+ 
+ #define BUTTON_GRID_VERT_PADDING  (Renderer::getScreenHeight()*0.0296296)
+ #define BUTTON_GRID_HORIZ_PADDING (Renderer::getScreenWidth()*0.0052083333)
+@@ -15,6 +16,8 @@ MenuComponent::MenuComponent(Window* window,
+ 	mBackground(window), mGrid(window, Vector2i(1, 3))
+ {
+ 	mMaxHeight = 0;
++	mSwitchStyle=SwitchSettingsStyle::active();
++	if(mSwitchStyle)mSwitchShell=std::make_shared<SwitchSettingsStyle::Shell>(window);
+ 
+ 	auto theme = ThemeData::getMenuTheme();
+ 
+@@ -54,6 +57,7 @@ MenuComponent::MenuComponent(Window* window,
+ 	//mGrid.setEntry(mTitle, Vector2i(0, 0), false);
+ 
+ 	mGrid.setUnhandledInputCallback([this](InputConfig* config, Input input) -> bool {
++        if(mSwitchStyle && !input.value)return false;
+ 		if (config->isMappedLike("down", input)) {
+ 			mGrid.setCursorTo(mList);
+ 			mList->setCursorIndex(0);
+@@ -74,6 +78,7 @@ MenuComponent::MenuComponent(Window* window,
+ 
+ 	// set up list which will never change (externally, anyway)
+ 	mList = std::make_shared<ComponentList>(mWindow);
++	mList->setSwitchStyle(mSwitchStyle);
+ 	mGrid.setEntry(mList, Vector2i(0, 1), true);
+ 
+ 	updateGrid();
+@@ -334,7 +339,7 @@ float MenuComponent::getButtonGridHeight() const
+ void MenuComponent::updateSize()
+ {
+ 	// GPI
+-	if (Renderer::ScreenSettings::fullScreenMenus())
++	if (mSwitchStyle || Renderer::ScreenSettings::fullScreenMenus())
+ 	{
+ 		setSize(Renderer::getScreenWidth(), Renderer::getScreenHeight());
+ 		return;
+@@ -379,6 +384,14 @@ void MenuComponent::onSizeChanged()
+ {
+ 	GuiComponent::onSizeChanged();
+ 
++    if(mSwitchStyle) {
++        float sx=Renderer::getScreenWidth()/640.f,sy=Renderer::getScreenHeight()/480.f;
++        mBackground.setVisible(false);mHeaderGrid->setVisible(false);
++        mGrid.setRowHeight(0,0,false);
++        mGrid.setRowHeight(2,mButtonGrid?44*sy:0,false);
++        mGrid.setSize(394*sx,333*sy);mGrid.setPosition(218*sx,86*sy);
++        return;
++    }
+ 	mBackground.fitTo(mSize, Vector3f::Zero(), Vector2f(-32, -32));
+ 
+ 	// update grid row/col sizes
+@@ -396,6 +409,15 @@ void MenuComponent::onSizeChanged()
+ 	}
+ }
+ 
++void MenuComponent::render(const Transform4x4f& parentTrans)
++{
++    if(!isVisible())return;
++    if(!mSwitchStyle){GuiComponent::render(parentTrans);return;}
++    auto trans=parentTrans*getTransform();
++    mSwitchShell->render(trans,mTitle->getText(),mSubtitle?mSubtitle->getText():"");
++    mGrid.render(trans);
++}
++
+ void MenuComponent::clearButtons()
+ {
+ 	mButtons.clear();
+diff --git a/es-core/src/components/MenuComponent.h b/es-core/src/components/MenuComponent.h
+index 6000949..e8b3e12 100644
+--- a/es-core/src/components/MenuComponent.h
++++ b/es-core/src/components/MenuComponent.h
+@@ -8,6 +8,7 @@
+ #include "components/TextComponent.h"
+ #include "utils/StringUtil.h"
+ 
++namespace SwitchSettingsStyle { class Shell; }
+ class ButtonComponent;
+ class ImageComponent;
+ 
+@@ -25,7 +26,9 @@ public:
+ 		const std::string& title, const std::shared_ptr<Font>& titleFont = Font::get(FONT_SIZE_LARGE),
+ 		const std::string& subTitle = "");
+ 
++	bool isSwitchStyle() const { return mSwitchStyle; }
+ 	void onSizeChanged() override;
++	void render(const Transform4x4f& parentTrans) override;
+ 
+ 	inline void setUpdateType(ComponentListFlags::UpdateType updateType) { mList->setUpdateType(updateType); }
+ 
+@@ -93,6 +96,8 @@ private:
+ 	std::vector< std::shared_ptr<ButtonComponent> > mButtons;
+ 
+ 	float mMaxHeight;
++	bool mSwitchStyle=false;
++	std::shared_ptr<SwitchSettingsStyle::Shell> mSwitchShell;
+ };
+ 
+ #endif // ES_CORE_COMPONENTS_MENU_COMPONENT_H
+diff --git a/es-core/src/components/MultiLineMenuEntry.cpp b/es-core/src/components/MultiLineMenuEntry.cpp
+index e8b6262..811e967 100644
+--- a/es-core/src/components/MultiLineMenuEntry.cpp
++++ b/es-core/src/components/MultiLineMenuEntry.cpp
+@@ -6,6 +6,7 @@
+ #include "math/Vector2f.h"
+ #include "ThemeData.h"
+ #include "utils/HtmlColor.h"
++#include "components/SwitchSettingsStyle.h"
+ 
+ #define SUBSTRING_OPACITY	192
+ 
+@@ -22,6 +23,12 @@ MultiLineMenuEntry::MultiLineMenuEntry(Window* window, const std::string& text,
+ 	mText->setVerticalAlignment(ALIGN_TOP);
+ 
+ 	mSubstring = std::make_shared<TextComponent>(mWindow, substring.c_str(), theme->TextSmall.font, Utils::HtmlColor::applyColorOpacity(theme->Text.color, SUBSTRING_OPACITY));
++    if(SwitchSettingsStyle::active()) {
++        float scale=Renderer::getScreenHeight()/480.f;
++        auto path=theme->Text.font->getPath();
++        mText->setFont(Font::get(17*scale,path));
++        mSubstring->setFont(Font::get(12*scale,path));
++    }
+ 	mSubstring->setVerticalAlignment(ALIGN_TOP);
+ 
+ 	if (!multiLine)
+diff --git a/es-core/src/components/NinePatchComponent.cpp b/es-core/src/components/NinePatchComponent.cpp
+index a280268..a8f0012 100644
+--- a/es-core/src/components/NinePatchComponent.cpp
++++ b/es-core/src/components/NinePatchComponent.cpp
+@@ -3,6 +3,7 @@
+ #include "resources/TextureResource.h"
+ #include "Log.h"
+ #include "ThemeData.h"
++#include "components/SwitchSettingsStyle.h"
+ 
+ NinePatchComponent::NinePatchComponent(Window* window, const std::string& path, unsigned int edgeColor, unsigned int centerColor) : GuiComponent(window),
+ 	mCornerSize(16, 16),
+@@ -154,6 +155,13 @@ void NinePatchComponent::render(const Transform4x4f& parentTrans)
+ 	if (mRotation == 0 && trans.r0().y() == 0 && !Renderer::isVisibleOnScreen(rect))
+ 		return;
+ 
++    // Dialogs and editors share the settings palette without changing their native layout or actions.
++    if(SwitchSettingsStyle::active() && mPath==ThemeData::getMenuTheme()->Background.path) {
++        Renderer::setMatrix(trans);
++        Renderer::drawRoundRect(0,0,mSize.x(),mSize.y(),8,0xCACFCF00 | getOpacity());
++        Renderer::drawRoundRect(1,1,mSize.x()-2,mSize.y()-2,7,0xEFEFEF00 | getOpacity());
++        renderChildren(trans);return;
++    }
+ 	if (!mCustomShader.path.empty() && mCustomShaderIsPostProcess)
+ 	{
+ 		int margin = 50; // Apply pixel margin for postProcessShader
+diff --git a/es-core/src/components/OptionListComponent.h b/es-core/src/components/OptionListComponent.h
+index 9fd0fe9..486727d 100644
+--- a/es-core/src/components/OptionListComponent.h
++++ b/es-core/src/components/OptionListComponent.h
+@@ -155,7 +155,7 @@ private:
+ 				mMenu.addRow(row, (!mParent->mMultiSelect && it->selected), false);
+ 			}
+ 
+-			mMenu.addButton(_("BACK"), _("accept"), [this] { delete this; }); 
++			if(!mMenu.isSwitchStyle())mMenu.addButton(_("BACK"), _("accept"), [this] { delete this; });
+ 
+ 			if (mParent->mMultiSelect)
+ 			{
+diff --git a/es-core/src/components/SliderComponent.cpp b/es-core/src/components/SliderComponent.cpp
+index 4588fab..5d361d7 100644
+--- a/es-core/src/components/SliderComponent.cpp
++++ b/es-core/src/components/SliderComponent.cpp
+@@ -3,6 +3,7 @@
+ #include "resources/Font.h"
+ #include "LocaleES.h"
+ #include "Window.h"
++#include "components/SwitchSettingsStyle.h"
+ #include "utils/HtmlColor.h"
+ 
+ #define MOVE_REPEAT_DELAY 500
+@@ -221,6 +222,15 @@ void SliderComponent::render(const Transform4x4f& parentTrans)
+ 
+ 	float width = mSize.x() - mKnob.getSize().x() - (mValueCache ? mValueCache->metrics.size.x() + 4 : 0);
+ 
++    if(SwitchSettingsStyle::active()) {
++        float start=mKnob.getSize().x()/2,cy=mSize.y()/2;
++        float fraction=std::max(0.f,std::min(1.f,(mValue-mMin)/(mMax-mMin)));
++        Renderer::drawRoundRect(start,cy-2,width,4,2,0xC8CECEFF);
++        Renderer::drawRoundRect(start,cy-2,std::max(2.f,width*fraction),4,2,SwitchSettingsStyle::Blue);
++        Renderer::drawRoundRect(start+width*fraction-6,cy-6,12,12,6,0xFFFFFFFF);
++        Renderer::drawRoundRect(start+width*fraction-4,cy-4,8,8,4,SwitchSettingsStyle::Blue);
++        GuiComponent::renderChildren(trans);return;
++    }
+ 	//render line
+ 	const float lineWidth = 2;
+ 	Renderer::drawRect(mKnob.getSize().x() / 2, mSize.y() / 2 - lineWidth / 2, width, lineWidth, getCurColor());
+diff --git a/es-core/src/components/SwitchComponent.cpp b/es-core/src/components/SwitchComponent.cpp
+index 5c2476f..3653210 100644
+--- a/es-core/src/components/SwitchComponent.cpp
++++ b/es-core/src/components/SwitchComponent.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include "resources/Font.h"
+ #include "LocaleES.h"
++#include "components/SwitchSettingsStyle.h"
+ 
+ SwitchComponent::SwitchComponent(Window* window, bool state, bool hasAuto, bool autoState) : GuiComponent(window), mImage(window), mState(state), mInitialState(state), mHasAuto(hasAuto), mAutoState(autoState), mInitialAutoState(autoState)
+ {
+@@ -19,6 +20,7 @@ SwitchComponent::SwitchComponent(Window* window, bool state, bool hasAuto, bool
+ 		mImage.setFlipX(true);
+ 
+ 	mSize = mImage.getSize();
++	if(SwitchSettingsStyle::active())setSize(43*Renderer::getScreenHeight()/480.f,24*Renderer::getScreenHeight()/480.f);
+ }
+ 
+ void SwitchComponent::setColor(unsigned int color) 
+@@ -88,7 +90,11 @@ void SwitchComponent::render(const Transform4x4f& parentTrans)
+ {
+ 	Transform4x4f trans = parentTrans * getTransform();
+ 	
+-	mImage.render(trans);
++    if(SwitchSettingsStyle::active() && !(mHasAuto&&mAutoState)) {
++        Renderer::setMatrix(trans);float h=mSize.y(),w=mSize.x();
++        Renderer::drawRoundRect(0,0,w,h,h/2,mState?0x087AC9FF:0xBDC3C4FF);
++        Renderer::drawRoundRect(mState?w-h+2:2,2,h-4,h-4,(h-4)/2,0xFFFFFFFF);
++    } else mImage.render(trans);
+ 
+ 	renderChildren(trans);
+ }
+diff --git a/es-core/src/renderers/Renderer.cpp b/es-core/src/renderers/Renderer.cpp
+index 804145c..04255d3 100644
+--- a/es-core/src/renderers/Renderer.cpp
++++ b/es-core/src/renderers/Renderer.cpp
+@@ -1,3 +1,4 @@
++#include "components/SwitchSettingsStyle.h"
+ #include "renderers/Renderer.h"
+ 
+ #include "Renderer_GL21.h"
+@@ -984,6 +985,8 @@ namespace Renderer
+ 
+ 	bool  ScreenSettings::fullScreenMenus()
+ 	{
++        // The Switch settings shell is full screen at every depth; keep the stored native preference intact.
++        if(SwitchSettingsStyle::active())return true;
+ 		auto menus = Settings::getInstance()->getString("FullScreenMenu");
+ 		if (!menus.empty())
+ 			return menus == "true";
+diff --git a/es-app/src/views/gamelist/SwitchHomeModel.h b/es-app/src/views/gamelist/SwitchHomeModel.h
+new file mode 100644
+index 0000000..dcc6877
+--- /dev/null
++++ b/es-app/src/views/gamelist/SwitchHomeModel.h
+@@ -0,0 +1,81 @@
++#pragma once
++#include <algorithm>
++#include <cstddef>
++#include <vector>
++#include <string>
++#include <cctype>
++
++// Pure navigation policy shared by the native view and its dependency-free tests.
++namespace SwitchHome
++{
++inline std::string normalizedToolName(const std::string& value) {
++    std::string result;
++    for(unsigned char c:value)if(std::isalnum(c))result+=static_cast<char>(std::tolower(c));
++    return result;
++}
++inline bool isUtility(const std::string& system,const std::string& stem) {
++    if(system=="emulators" || system=="odcommander" || system=="tools")return true;
++    auto name=normalizedToolName(stem);
++    return name=="portmaster" || name=="ppsspp" || name=="odcommander" || name=="retroarch";
++}
++template<class Item,class IsUtility>
++std::vector<Item> gamesThenTools(const std::vector<Item>& all,IsUtility isUtility) {
++    auto result=all;
++    std::stable_partition(result.begin(),result.end(),[&](const Item& item){return !isUtility(item);});
++    return result;
++}
++constexpr std::size_t RecentLimit = 12;
++enum class Area { Games, Settings, Power };
++enum class Key { Left, Right, Up, Down, Confirm, Back };
++enum class Action { Native, Consume, FocusChanged, ShowLibrary, ShowHome, OpenSettings, ConfirmShutdown };
++
++class Model
++{
++public:
++    bool enabled = false;
++    bool library = false;
++    Area area = Area::Games;
++    std::size_t gameCount = 0;
++
++    bool isLibraryTile(std::size_t cursor) const
++    { return enabled && !library && cursor == gameCount; }
++
++    Action press(Key key, std::size_t cursor)
++    {
++        if (!enabled) return Action::Native;
++        if (library)
++        {
++            if (key != Key::Back) return Action::Native;
++            library = false; area = Area::Games;
++            return Action::ShowHome;
++        }
++        if (area == Area::Games)
++        {
++            if (key == Key::Down) { area = Area::Settings; return Action::FocusChanged; }
++            if (key == Key::Up || key == Key::Back) return Action::Consume;
++            if (key == Key::Confirm && isLibraryTile(cursor))
++            { library = true; return Action::ShowLibrary; }
++            return Action::Native;
++        }
++        if (key == Key::Up || key == Key::Back)
++        { area = Area::Games; return Action::FocusChanged; }
++        if (key == Key::Left && area == Area::Power)
++        { area = Area::Settings; return Action::FocusChanged; }
++        if (key == Key::Right && area == Area::Settings)
++        { area = Area::Power; return Action::FocusChanged; }
++        if (key == Key::Confirm)
++            return area == Area::Settings ? Action::OpenSettings : Action::ConfirmShutdown;
++        return Action::Consume;
++    }
++};
++
++template<class Item, class LastPlayed>
++std::vector<Item> recent(const std::vector<Item>& all, LastPlayed lastPlayed)
++{
++    auto result = all;
++    std::stable_sort(result.begin(), result.end(), [&](const Item& a, const Item& b)
++    { return lastPlayed(a) > lastPlayed(b); });
++    if (result.size() > RecentLimit) result.resize(RecentLimit);
++    return result;
++}
++}
+diff --git a/es-app/src/guis/GuiSwitchSettings.h b/es-app/src/guis/GuiSwitchSettings.h
+new file mode 100644
+index 0000000..8c0a2b5
+--- /dev/null
++++ b/es-app/src/guis/GuiSwitchSettings.h
+@@ -0,0 +1,52 @@
++#pragma once
++#include "guis/GuiMenu.h"
++#include "components/ImageComponent.h"
++#include "components/SwitchSettingsStyle.h"
++#include <functional>
++#include <map>
++
++// Switch-style shell for the console's real settings. Advanced dialogs reuse GuiMenu.
++class GuiSwitchSettings final : public GuiMenu
++{
++public:
++ explicit GuiSwitchSettings(Window* window);
++ ~GuiSwitchSettings() override;
++ bool input(InputConfig* config, Input input) override;
++ void update(int deltaTime) override;
++ void render(const Transform4x4f& parentTrans) override;
++ void onShow() override;
++ std::vector<HelpPrompt> getHelpPrompts() override;
++private:
++ enum class Kind { Action, Toggle, Slider, Info };
++ struct Row {
++  std::string id,label,description;
++  Kind kind=Kind::Action;
++  std::function<int()> get;
++  std::function<void(int)> set;
++  std::function<void()> action;
++  std::function<std::string()> value;
++  int minimum=0,maximum=100,step=5;
++ };
++ void buildRows();
++ void addAction(const std::string&,const std::string&,const std::string&,const std::function<void()>&,const std::function<std::string()>& = nullptr);
++ void addToggle(const std::string&,const std::string&,const std::string&,const std::function<int()>&,const std::function<void(int)>&);
++ void addSlider(const std::string&,const std::string&,const std::function<int()>&,const std::function<void(int)>&,int minimum=0);
++ void addInfo(const std::string&,const std::string&,const std::string&);
++ void direction(int key);
++ void stopRepeat();
++ void saveChanges();
++ void closeSettings();
++ void sound(const std::string& name);
++ void text(const std::string& id,const std::string& value,float x,float y,float width,float height,int size,unsigned color,const Transform4x4f&,Alignment align=ALIGN_LEFT);
++ SwitchSettingsStyle::Scope mStyleScope;
++ Input mRepeatInput;
++ std::vector<Row> mRows;
++ int mCategory=0,mRow=0,mFirstRow=0;
++ bool mRowsFocused=false,mDirty=false,mConfirmDown=false,mRepeatPaused=false;
++ bool mHasBrightness=false;
++ int mBrightness=50,mHeldDirection=0,mRepeatElapsed=0,mRepeatDelay=350;
++ std::function<void()> mPendingAction;
++ std::string mFontPath;
++ ImageComponent mSettingsIcon;
++ std::map<std::string,std::unique_ptr<TextComponent>> mTexts;
++};
+diff --git a/es-app/src/guis/GuiSwitchSettings.cpp b/es-app/src/guis/GuiSwitchSettings.cpp
+new file mode 100644
+index 0000000..f200337
+--- /dev/null
++++ b/es-app/src/guis/GuiSwitchSettings.cpp
+@@ -0,0 +1,189 @@
++#include "guis/GuiSwitchSettings.h"
++#include "guis/GuiControllersSettings.h"
++#include "guis/GuiBluetoothPair.h"
++#include "guis/GuiBluetoothDevices.h"
++#include "views/ViewController.h"
++#include "ApiSystem.h"
++#include "AudioManager.h"
++#include "VolumeControl.h"
++#include "PowerSaver.h"
++#include "Settings.h"
++#include "SystemConf.h"
++#include "Sound.h"
++#include "Window.h"
++#include "utils/FileSystemUtil.h"
++#include <algorithm>
++
++namespace {
++ const char* categories[]={"Écran","Audio","Connexions","Manettes","Interface","Jeux","Système"};
++ constexpr unsigned BG=0xEFEFEFFF,INK=0x252929FF,MUTED=0x767D7FFF,LINE=0xCACFCFFF,BLUE=0x008FDDFF;
++ constexpr int VisibleRows=4;
++}
++GuiSwitchSettings::GuiSwitchSettings(Window* window):GuiMenu(window,false),mSettingsIcon(window)
++{
++ // The stock menu remains the implementation of advanced dialogs, but is not drawn.
++ mMenu.setVisible(false);mVersion.setVisible(false);
++ setPosition(0,0);setSize(Renderer::getScreenWidth(),Renderer::getScreenHeight());
++ mFontPath=ThemeData::getMenuTheme()->Text.font->getPath();
++ auto icon=Utils::FileSystem::getParent(mFontPath)+"/settings.svg";
++ if(Utils::FileSystem::exists(icon))mSettingsIcon.setImage(icon);
++ mSettingsIcon.setPosition(30,26);mSettingsIcon.setSize(25,25);
++ mHasBrightness=ApiSystem::getInstance()->getBrightness(mBrightness);
++ buildRows();
++}
++GuiSwitchSettings::~GuiSwitchSettings(){stopRepeat();saveChanges();}
++void GuiSwitchSettings::addAction(const std::string& id,const std::string& label,const std::string& description,const std::function<void()>& action,const std::function<std::string()>& value)
++{Row r;r.id=id;r.label=label;r.description=description;r.action=action;r.value=value;mRows.push_back(r);}
++void GuiSwitchSettings::addToggle(const std::string& id,const std::string& label,const std::string& description,const std::function<int()>& get,const std::function<void(int)>& set)
++{Row r;r.id=id;r.label=label;r.description=description;r.kind=Kind::Toggle;r.get=get;r.set=set;mRows.push_back(r);}
++void GuiSwitchSettings::addSlider(const std::string& id,const std::string& label,const std::function<int()>& get,const std::function<void(int)>& set,int minimum)
++{Row r;r.id=id;r.label=label;r.kind=Kind::Slider;r.get=get;r.set=set;r.minimum=minimum;mRows.push_back(r);}
++void GuiSwitchSettings::addInfo(const std::string& id,const std::string& label,const std::string& value)
++{Row r;r.id=id;r.label=label;r.kind=Kind::Info;r.value=[value]{return value;};mRows.push_back(r);}
++void GuiSwitchSettings::buildRows()
++{
++ mRows.clear();
++ switch(mCategory){
++ case 0:
++  if(mHasBrightness)addSlider("brightness","Luminosité",[this]{return mBrightness;},[this](int v){mBrightness=v;ApiSystem::getInstance()->setBrightness(v);SystemConf::getInstance()->set("display.brightness",std::to_string(v));},1);
++  addAction("screensaver","Écran de veille","Choisir le délai et l’affichage au repos.",[this]{openScreensaverOptions();});
++  addAction("device","Options de l’écran","Accéder aux réglages de la console.",[this]{openDeviceSettings();});
++  break;
++ case 1:
++  if(VolumeControl::getInstance()->isAvailable())addSlider("volume","Volume général",[]{return VolumeControl::getInstance()->getVolume();},[](int v){VolumeControl::getInstance()->setVolume(v);SystemConf::getInstance()->set("audio.volume",std::to_string(v));});
++  addToggle("music","Musique du menu","Écouter la musique pendant la navigation.",[]{return Settings::getInstance()->getBool("audio.bgmusic");},[](int v){Settings::getInstance()->setBool("audio.bgmusic",v);if(v)AudioManager::getInstance()->playRandomMusic();else AudioManager::getInstance()->stopMusic();});
++  addSlider("music-volume","Volume de la musique",[]{return Settings::getInstance()->getInt("MusicVolume");},[](int v){Settings::getInstance()->setInt("MusicVolume",v);});
++  addToggle("sounds","Sons de navigation","Jouer un son quand tu navigues ou valides.",[]{return Settings::getInstance()->getBool("EnableSounds");},[](int v){Settings::getInstance()->setBool("EnableSounds",v);if(v&&PowerSaver::getMode()==PowerSaver::INSTANT){Settings::setPowerSaverMode("default");PowerSaver::init();}});
++  addAction("audio-advanced","Options audio","Choisir la sortie audio et les autres options.",[this]{openSoundSettings();});
++  break;
++ case 2:
++  addAction("wifi","Wi-Fi","Choisir un réseau et configurer la connexion.",[this]{openNetworkSettings();},[]{return SystemConf::getInstance()->getBool("wifi.enabled")?"Activé":"Désactivé";});
++  addInfo("ssid","Réseau actuel",SystemConf::getInstance()->get("wifi.ssid").empty()?"Aucun":SystemConf::getInstance()->get("wifi.ssid"));
++  addInfo("ip","Adresse IP",ApiSystem::getInstance()->getIpAdress());
++  addToggle("network-icon","Icône de connexion","Afficher l’état du réseau en haut de l’écran.",[]{return Settings::getInstance()->getBool("ShowNetworkIndicator");},[](int v){Settings::getInstance()->setBool("ShowNetworkIndicator",v);});
++  break;
++ case 3:
++  addAction("controllers","Configurer les boutons","Associer les commandes de tes manettes.",[this]{GuiControllersSettings::openControllersSettings(mWindow);});
++  if(ApiSystem::getInstance()->isScriptingSupported(ApiSystem::BLUETOOTH)){
++   addAction("pair","Associer un appareil","Rechercher une manette ou un appareil Bluetooth.",[this]{mWindow->pushGui(new GuiBluetoothPair(mWindow));});
++   addAction("bluetooth-devices","Appareils Bluetooth","Gérer les appareils déjà associés.",[this]{mWindow->pushGui(new GuiBluetoothDevices(mWindow));});
++  }
++  break;
++ case 4:
++  addToggle("clock","Afficher l’heure","Garder l’horloge visible dans le menu.",[]{return Settings::getInstance()->getBool("DrawClock");},[](int v){Settings::getInstance()->setBool("DrawClock",v);});
++  addToggle("battery","Afficher la batterie","Voir le niveau de batterie dans le menu.",[]{return !Settings::getInstance()->getString("ShowBattery").empty();},[](int v){Settings::getInstance()->setString("ShowBattery",v?"icon":"");});
++  addAction("appearance","Thème et apparence","Personnaliser l’interface et ses options.",[this]{openUISettings();});
++  break;
++ case 5:
++  addAction("games","Options des jeux","Configurer l’émulation et l’affichage des jeux.",[this]{openGamesSettings();});
++  addAction("scraper","Jaquettes et informations","Rechercher les images et les informations.",[this]{openScraperSettings();});
++  addAction("refresh","Actualiser les jeux","Rechercher les jeux ajoutés sur la carte.",[this]{GuiMenu::updateGameLists(mWindow,true);});
++  addAction("collections","Collections","Organiser les listes et les favoris.",[this]{openCollectionSystemSettings();});
++  break;
++ case 6:
++  addAction("clock-settings","Date et heure","Régler l’horloge de la console.",[this]{openClockSettings();});
++  addAction("information","Informations de la console","Consulter la version, le stockage et le matériel.",[this]{openSystemInformations();});
++  addAction("system","Options système","Accéder aux réglages système de KNULLI.",[this]{openSystemSettings();});
++  addAction("all-settings","Tous les réglages","Ouvrir le menu KNULLI complet.",[this]{mWindow->pushGui(new GuiMenu(mWindow));});
++  break;
++ }
++ mRow=std::max(0,std::min(mRow,(int)mRows.size()-1));
++ mFirstRow=std::max(0,std::min(mFirstRow,std::max(0,(int)mRows.size()-VisibleRows)));
++}
++void GuiSwitchSettings::onShow(){GuiComponent::onShow();if(mHasBrightness)ApiSystem::getInstance()->getBrightness(mBrightness);buildRows();}
++void GuiSwitchSettings::stopRepeat(){mHeldDirection=0;if(mRepeatPaused){PowerSaver::resume();mRepeatPaused=false;}}
++void GuiSwitchSettings::saveChanges()
++{
++ if(!mDirty)return;
++ Settings::getInstance()->saveFile();SystemConf::getInstance()->saveSystemConf();mDirty=false;
++}
++void GuiSwitchSettings::closeSettings(){saveChanges();sound("back");delete this;}
++void GuiSwitchSettings::sound(const std::string& name)
++{
++ if(!Settings::getInstance()->getBool("EnableSounds"))return;
++ auto system=ViewController::get()->getState().getSystem();
++ if(system)Sound::getFromTheme(system->getTheme(),"grid",name)->play();
++}
++void GuiSwitchSettings::direction(int key)
++{
++ if(!mRowsFocused){
++  if(key==1||key==2){int next=std::max(0,std::min(6,mCategory+(key==1?-1:1)));if(next!=mCategory){mCategory=next;SwitchSettingsStyle::category()=mCategory;mRow=0;mFirstRow=0;buildRows();sound("focus");}}
++  else if(key==4){mRowsFocused=true;sound("focus");}
++  return;
++ }
++ if(key==1||key==2){
++  int next=mRow+(key==1?-1:1);
++  while(next>=0&&next<(int)mRows.size()&&mRows[next].kind==Kind::Info)next+=(key==1?-1:1);
++  if(next>=0&&next<(int)mRows.size()){mRow=next;if(mRow<mFirstRow)mFirstRow=mRow;if(mRow>=mFirstRow+VisibleRows)mFirstRow=mRow-VisibleRows+1;sound("focus");}
++ }else if(!mRows.empty()&&mRows[mRow].kind==Kind::Slider){
++  auto& r=mRows[mRow];int value=std::max(r.minimum,std::min(r.maximum,r.get()+(key==3?-r.step:r.step)));if(value!=r.get()){r.set(value);mDirty=true;sound("focus");}
++ }else if(key==3){mRowsFocused=false;sound("back");}
++}
++bool GuiSwitchSettings::input(InputConfig* config,Input in)
++{
++ const bool ok=config->isMappedTo(BUTTON_OK,in);
++ if(!in.value){
++  if(ok){mConfirmDown=false;if(mPendingAction){auto action=std::move(mPendingAction);mPendingAction=nullptr;saveChanges();sound("menuOpen");action();return true;}}
++  // Neutral hats/axes match BOTH directions. Release the physical source, not an inferred direction.
++  if(in.device==mRepeatInput.device && in.type==mRepeatInput.type && in.id==mRepeatInput.id)stopRepeat();
++  return true;
++ }
++ if(config->isMappedTo("start",in)){closeSettings();return true;}
++ if(config->isMappedTo(BUTTON_BACK,in)){stopRepeat();mPendingAction=nullptr;if(mRowsFocused){mRowsFocused=false;sound("back");}else closeSettings();return true;}
++ int d=config->isMappedLike("up",in)?1:config->isMappedLike("down",in)?2:config->isMappedLike("left",in)?3:config->isMappedLike("right",in)?4:0;
++ if(d){stopRepeat();mPendingAction=nullptr;bool repeat=d<=2||(mRowsFocused&&!mRows.empty()&&mRows[mRow].kind==Kind::Slider);direction(d);mHeldDirection=repeat?d:0;if(repeat){mRepeatInput=in;PowerSaver::pause();mRepeatPaused=true;}mRepeatElapsed=0;mRepeatDelay=350;return true;}
++ if(ok&&!mConfirmDown){
++  mConfirmDown=true;stopRepeat();
++  if(!mRowsFocused){mRowsFocused=true;sound("focus");return true;}
++  if(mRows.empty())return true;
++  auto& r=mRows[mRow];LOG(LogDebug)<<"SwitchSettings: category="<<mCategory<<", row="<<r.id;
++  if(r.kind==Kind::Toggle){r.set(!r.get());mDirty=true;sound("focus");}
++  else if(r.kind==Kind::Action)mPendingAction=r.action;
++ }
++ return true;
++}
++void GuiSwitchSettings::update(int delta)
++{
++ GuiComponent::update(delta);
++ if(mHeldDirection){mRepeatElapsed+=std::min(delta,100);int repeat=0;while(mRepeatElapsed>=mRepeatDelay&&repeat++<3){mRepeatElapsed-=mRepeatDelay;mRepeatDelay=110;direction(mHeldDirection);}}
++}
++void GuiSwitchSettings::text(const std::string& id,const std::string& value,float x,float y,float w,float h,int size,unsigned color,const Transform4x4f& trans,Alignment align)
++{
++ auto& t=mTexts[id];if(!t)t.reset(new TextComponent(mWindow));t->setFont(Font::get(size,mFontPath));t->setText(value);t->setColor(color);t->setPosition(x,y);t->setSize(w,h);t->setHorizontalAlignment(align);t->setVerticalAlignment(ALIGN_CENTER);t->render(trans);
++}
++void GuiSwitchSettings::render(const Transform4x4f& parent)
++{
++ Transform4x4f trans=parent*getTransform();trans.scale(Vector3f(Renderer::getScreenWidth()/640.f,Renderer::getScreenHeight()/480.f,1));Renderer::setMatrix(trans);
++ Renderer::drawRect(0,0,640,480,BG);Renderer::drawRect(25,70,590,1,LINE);Renderer::drawRect(202,86,1,333,0xD4D8D8FF);Renderer::drawRect(25,434,590,1,LINE);
++ mSettingsIcon.render(trans);text("title","Paramètres de la console",66,22,545,34,22,INK,trans);
++ for(int i=0;i<7;i++){
++  float y=88+i*46;
++  if(i==mCategory){Renderer::setMatrix(trans);Renderer::drawRoundRect(34,y+10,3,28,1,BLUE);}
++  text("category"+std::to_string(i),categories[i],49,y,146,46,17,i==mCategory?BLUE:INK,trans);
++ }
++ for(int slot=0;slot<VisibleRows;slot++){
++  int index=mFirstRow+slot;if(index>=(int)mRows.size())break;auto& r=mRows[index];float y=91+slot*80;bool selected=mRowsFocused&&index==mRow;
++  Renderer::setMatrix(trans);
++  if(selected){Renderer::drawRoundRect(218,y,394,69,6,BLUE);Renderer::drawRoundRect(220,y+2,390,65,4,0xFFFFFFFF);Renderer::drawRect(224,y,382,2,0xF2BEDFFF,0x4D87CFFF,true);Renderer::drawRect(218,y+6,2,57,0xF2BEDFFF,0x4D87CFFF);Renderer::drawRect(224,y+67,382,2,0x4D87CFFF,0xA0DEEBFF,true);Renderer::drawRect(610,y+6,2,57,0x4D87CFFF,0xA0DEEBFF);}
++  else Renderer::drawRect(229,y+69,371,1,LINE);
++  float labelWidth=r.kind==Kind::Toggle?286:r.kind==Kind::Slider?280:326;
++  text("label"+std::to_string(slot),r.label,232,y+7,labelWidth,28,17,r.kind==Kind::Info?MUTED:INK,trans);
++  if(r.kind==Kind::Toggle){
++   bool on=r.get();Renderer::setMatrix(trans);Renderer::drawRoundRect(554,y+18,43,24,12,on?0x087AC9FF:0xBDC3C4FF);Renderer::drawRoundRect(on?575:556,y+20,20,20,10,0xFFFFFFFF);
++  }else if(r.kind==Kind::Slider){
++   int value=r.get();text("value"+std::to_string(slot),std::to_string(value)+" %",540,y+7,58,28,16,BLUE,trans,ALIGN_RIGHT);
++   float f=(value-r.minimum)/(float)(r.maximum-r.minimum);Renderer::setMatrix(trans);Renderer::drawRoundRect(236,y+48,348,4,2,0xC8CECEFF);Renderer::drawRoundRect(236,y+48,std::max(2.f,348*f),4,2,BLUE);Renderer::drawRoundRect(229+348*f,y+42,16,16,8,0xFFFFFFFF);Renderer::drawRoundRect(232+348*f,y+45,10,10,5,BLUE);
++  }else if(r.kind==Kind::Action){text("arrow"+std::to_string(slot),"›",581,y+5,20,32,25,MUTED,trans,ALIGN_RIGHT);}
++  if(r.kind!=Kind::Slider){
++   std::string desc=r.kind==Kind::Info?(r.value?r.value():""):r.description;
++   text("description"+std::to_string(slot),desc,232,y+37,358,26,12,MUTED,trans);
++   if(r.kind==Kind::Action&&r.value)text("status"+std::to_string(slot),r.value(),476,y+7,94,28,14,BLUE,trans,ALIGN_RIGHT);
++  }
++ }
++ if(mRows.size()>VisibleRows){Renderer::setMatrix(trans);Renderer::drawRoundRect(619,96,2,305,1,0xD6DADAFF);float h=305*VisibleRows/(float)mRows.size();Renderer::drawRoundRect(619,96+(305-h)*mFirstRow/(float)(mRows.size()-VisibleRows),2,h,1,0x9CA8AAFF);}
++ Renderer::setMatrix(trans);Renderer::drawRoundRect(27,449,31,16,3,INK);Renderer::drawRect(33,451,19,12,BG);Renderer::drawRoundRect(29,452,2,2,1,BG);Renderer::drawRoundRect(54,460,2,2,1,BG);
++ Renderer::drawRoundRect(472,449,18,18,9,INK);Renderer::drawRoundRect(562,449,18,18,9,INK);
++ text("back-button","B",472,449,18,18,12,0xFFFFFFFF,trans,ALIGN_CENTER);text("back","Retour",498,447,59,22,14,INK,trans);text("ok-button","A",562,449,18,18,12,0xFFFFFFFF,trans,ALIGN_CENTER);text("ok","OK",589,447,28,22,14,INK,trans);
++ if(mRowsFocused&&!mRows.empty()&&mRows[mRow].kind==Kind::Slider)text("adjust","Gauche / droite : ajuster",222,446,240,24,12,MUTED,trans);
++}
++std::vector<HelpPrompt> GuiSwitchSettings::getHelpPrompts(){return {};}
+diff --git a/es-core/src/components/SwitchSettingsStyle.h b/es-core/src/components/SwitchSettingsStyle.h
+new file mode 100644
+index 0000000..afe8522
+--- /dev/null
++++ b/es-core/src/components/SwitchSettingsStyle.h
+@@ -0,0 +1,59 @@
++#pragma once
++#include "Settings.h"
++#include "components/TextComponent.h"
++#include "components/ImageComponent.h"
++#include "utils/FileSystemUtil.h"
++#include <map>
++
++// Shared only by the settings stack. No theme defaults or persisted settings are changed.
++namespace SwitchSettingsStyle {
++constexpr unsigned Background=0xEFEFEFFF, Ink=0x252929FF, Muted=0x767D7FFF, Line=0xCACFCFFF, Blue=0x008FDDFF;
++inline int& depth(){static int value=0;return value;}
++inline int& category(){static int value=0;return value;}
++inline bool active(){return depth()>0 && Settings::getInstance()->getString("ThemeSet")=="es-theme-switch2-personal";}
++class Scope {
++public:
++ Scope(){++depth();category()=0;}
++ ~Scope(){--depth();}
++ Scope(const Scope&)=delete;
++ Scope& operator=(const Scope&)=delete;
++};
++inline void selection(float x,float y,float w,float h,float scale=1.f) {
++ Renderer::drawRoundRect(x,y,w,h,6*scale,Blue);
++ Renderer::drawRoundRect(x+2*scale,y+2*scale,w-4*scale,h-4*scale,4*scale,0xFFFFFFFF);
++ Renderer::drawRect(x+6*scale,y,w-12*scale,2*scale,0xF2BEDFFF,0x4D87CFFF,true);
++ Renderer::drawRect(x,y+6*scale,2*scale,h-12*scale,0xF2BEDFFF,0x4D87CFFF);
++ Renderer::drawRect(x+6*scale,y+h-2*scale,w-12*scale,2*scale,0x4D87CFFF,0xA0DEEBFF,true);
++ Renderer::drawRect(x+w-2*scale,y+6*scale,2*scale,h-12*scale,0x4D87CFFF,0xA0DEEBFF);
++}
++class Shell {
++public:
++ explicit Shell(Window* window):mWindow(window),mIcon(window) {
++  mFont=ThemeData::getMenuTheme()->Text.font->getPath();
++  auto icon=Utils::FileSystem::getParent(mFont)+"/settings.svg";
++  if(Utils::FileSystem::exists(icon))mIcon.setImage(icon);
++  mIcon.setPosition(30,26);mIcon.setSize(25,25);
++ }
++ void render(const Transform4x4f& parent,const std::string& title,const std::string& subtitle="") {
++  auto trans=parent;trans.scale(Vector3f(Renderer::getScreenWidth()/640.f,Renderer::getScreenHeight()/480.f,1));
++  Renderer::setMatrix(trans);Renderer::drawRect(0,0,640,480,Background);
++  Renderer::drawRect(25,70,590,1,Line);Renderer::drawRect(202,86,1,333,0xD4D8D8FF);Renderer::drawRect(25,434,590,1,Line);
++  mIcon.render(trans);text("title",title,66,subtitle.empty()?18:9,545,48,19,Ink,trans);
++  if(!subtitle.empty())text("subtitle",subtitle,66,49,545,18,12,Muted,trans);
++  const char* names[]={"Écran","Audio","Connexions","Manettes","Interface","Jeux","Système"};
++  for(int i=0;i<7;++i){float y=88+46*i;if(i==category()){Renderer::setMatrix(trans);Renderer::drawRoundRect(34,y+10,3,28,1,Blue);}text("category"+std::to_string(i),names[i],49,y,146,46,17,i==category()?Blue:Ink,trans);}
++  Renderer::setMatrix(trans);Renderer::drawRoundRect(27,449,31,16,3,Ink);Renderer::drawRect(33,451,19,12,Background);
++  Renderer::drawRoundRect(29,452,2,2,1,Background);Renderer::drawRoundRect(54,460,2,2,1,Background);
++  Renderer::drawRoundRect(472,449,18,18,9,Ink);Renderer::drawRoundRect(562,449,18,18,9,Ink);
++  text("B","B",472,449,18,18,12,0xFFFFFFFF,trans,ALIGN_CENTER);text("back","Retour",498,447,59,22,14,Ink,trans);
++  text("A","A",562,449,18,18,12,0xFFFFFFFF,trans,ALIGN_CENTER);text("ok","OK",589,447,28,22,14,Ink,trans);
++ }
++private:
++ void text(const std::string& id,const std::string& value,float x,float y,float w,float h,int size,unsigned color,const Transform4x4f& trans,Alignment align=ALIGN_LEFT){
++  auto& t=mText[id];if(!t)t=std::make_shared<TextComponent>(mWindow);
++  t->setFont(Font::get(size,mFont));t->setText(value);t->setPosition(x,y);t->setSize(w,h);t->setColor(color);t->setHorizontalAlignment(align);t->setVerticalAlignment(ALIGN_CENTER);t->render(trans);
++ }
++ Window* mWindow;std::string mFont;ImageComponent mIcon;
++ std::map<std::string,std::shared_ptr<TextComponent>> mText;
++};
++}

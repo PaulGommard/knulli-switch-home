@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.command text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+*.bat text eol=crlf
+*.png binary
+*.ttf binary
+*.wav binary
+frontend/payload/emulationstation binary
+
+# Preserve exact upstream patch context and licence texts.
+frontend/patches/*.patch -whitespace
+licenses/* -whitespace

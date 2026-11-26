@@ -1,0 +1,23 @@
+name: Signaler un problème
+description: Installation, menu ou jaquettes
+title: '[Bug] '
+body:
+  - type: input
+    id: console
+    attributes:
+      label: Console et version exacte de KNULLI
+    validations:
+      required: true
+  - type: input
+    id: desktop
+    attributes:
+      label: Système de l’ordinateur et version de l’assistant
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes et résultat observé
+      description: Ne joindre ni ROM, BIOS, sauvegarde ni jeton de session.
+    validations:
+      required: true
