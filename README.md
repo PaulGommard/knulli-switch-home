@@ -1,16 +1,22 @@
 # KNULLI Switch Home
 
+Français · [English](README.en.md)
+
 Un accueil inspiré de la Switch pour la **RG40XX H** : tes jeux réunis dans un carrousel, une bibliothèque complète et des paramètres visuellement cohérents.
 
-![L’assistant local](docs/screenshots/assistant.png)
+<p align="center">
+  <img src="docs/screenshots/rg40xx-h.jpg" alt="KNULLI Switch Home sur une RG40XX H, avec le carrousel de jeux et les boutons Paramètres et Arrêt" width="640">
+</p>
+
+*Photo de la configuration personnelle à l’origine du projet.*
 
 **Première version : `0.1.0-rc1`, candidate à tester.** Le menu natif provient de la version v7 utilisée sur une console personnelle. Le paquet public utilise une autre police, un avatar neutre et des sons originaux ; son installation complète sur une nouvelle console reste à valider. Aucun jeu, BIOS, jaquette, son ou logo Nintendo n’est fourni.
 
 ## Installer
 
-L’assistant fonctionne sur ton ordinateur et s’ouvre dans ton navigateur. Il ne nécessite ni compte ni service en ligne pour installer le menu et le thème.
+L’assistant fonctionne sur ton ordinateur et s’ouvre dans ton navigateur. Il ne nécessite ni compte ni service en ligne pour installer le menu et le thème. [Voir l’assistant d’installation](docs/screenshots/assistant.png).
 
-1. Télécharge le paquet correspondant à ton ordinateur dans [Releases](https://github.com/PaulGommard/knulli-switch-home/releases), puis décompresse-le. Tant que la première release n’est pas publiée, utilise le mode sources ci-dessous.
+1. Sur **Mac Apple Silicon**, télécharge le paquet de la [version `0.1.0-rc1`](https://github.com/PaulGommard/knulli-switch-home/releases/tag/v0.1.0-rc1), décompresse-le et ouvre **KNULLI Switch Home.app**. Pour les autres ordinateurs, utilise le [mode sources](#lancer-depuis-les-sources) ci-dessous.
 2. Éteins complètement la console. Branche la **carte OS dans l’ordinateur**, puis choisis **Le menu → Installer le menu**.
 3. Après le message de réussite, éjecte la carte OS. Branche la **carte JEUX**, puis choisis **Le thème → Installer le thème**.
 4. Dans **Les jaquettes**, lance l’analyse. Le bouton **Préparer les jaquettes reconnues** réutilise les images carrées existantes et récupère celles disponibles dans le catalogue. Les autres jeux peuvent recevoir une image par glisser-déposer.
@@ -28,7 +34,7 @@ Les paquets autonomes embarquent Python : aucune installation de Python n’est 
 | Système | KNULLI Scarab `2026/05/11 00:09`, image exacte contrôlée avant installation |
 | Stockage | Deux cartes déjà initialisées par KNULLI ; OS avec partition FAT32, JEUX avec partition exFAT montée sur l’ordinateur |
 | Menu | Programme ARM64 personnalisé ; un thème seul ne suffit pas pour le carrousel et la barre fonctionnelle |
-| Ordinateur | Assistant Mac vérifié localement ; constructions et tests Windows/Linux prévus dans GitHub Actions, validation réelle à compléter |
+| Ordinateur | Paquet autonome disponible pour Mac Apple Silicon ; mode sources pour les autres ordinateurs, validation réelle à compléter |
 
 Une autre version de KNULLI ou une personnalisation de démarrage déjà présente est refusée sans écrasement. L’assistant ne formate pas et ne répare pas automatiquement une carte signalée comme défectueuse. [Détails de compatibilité](docs/COMPATIBILITY.md).
 
